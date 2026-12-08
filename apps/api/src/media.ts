@@ -1,3 +1,4 @@
+import type { HttpBindings } from '@hono/node-server'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { Readable } from 'node:stream'
@@ -9,7 +10,7 @@ import { latestScreenshotPathFor, safeJoin } from './recordings-fs'
 
 // Binary/streaming endpoints — screenshots and recordings. JSON lives in the
 // oRPC router; files live here.
-export const media = new Hono()
+export const media = new Hono<{ Bindings: HttpBindings }>()
 
 const recordingContentTypes: Record<string, string> = {
   '.mp4': 'video/mp4',
@@ -144,7 +145,26 @@ media.get('/playback/get', async c => {
       signal: preparing.signal,
     })
     c.req.raw.signal.removeEventListener('abort', cancel)
-    return new Response(upstream.body, { headers: { 'Content-Type': 'video/mp4' } })
+    const reader = upstream.body!.getReader()
+    const body = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          const chunk = await reader.read().catch((error: unknown) => {
+            // MediaMTX cut the stream off. Erroring this stream makes node-server
+            // print the error raw, and closing it would pass a truncated file off
+            // as whole, so drop the connection instead. Its close cancels this stream.
+            logger.error({ err: error, path }, 'Recording playback stream was cut off')
+            c.env.outgoing.destroy()
+          })
+          if (!chunk) return
+          if (chunk.done) controller.close()
+          else controller.enqueue(chunk.value)
+        },
+        cancel: reason => reader.cancel(reason),
+      },
+      { highWaterMark: 0 },
+    )
+    return new Response(body, { headers: { 'Content-Type': 'video/mp4' } })
   } catch (error) {
     if (error instanceof MediaMtxError && error.status === 404) return c.text('Recording not found', 404)
     if (!c.req.raw.signal.aborted) logger.error({ err: error, path }, 'Failed to proxy recording playback')

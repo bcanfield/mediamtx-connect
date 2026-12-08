@@ -284,4 +284,67 @@ describe('recording playback proxy', () => {
 
     expect(playbackSignal()?.aborted).toBe(false)
   })
+
+  it('passes a client cancel mid-stream on to the playback server body', async () => {
+    const upstreamCancel = vi.fn()
+    upstream(() => new Response(new ReadableStream({ cancel: upstreamCancel }), { status: 200 }))
+    const res = await media.request(VALID)
+
+    await res.body!.cancel('gone')
+
+    expect(upstreamCancel).toHaveBeenCalledWith('gone')
+  })
+
+  // Each seek in the timeline player cancels while a read is still waiting.
+  it('does not take a client cancel mid-read for a cut-off stream', async () => {
+    const outgoing = { destroy: vi.fn() }
+    upstream(() => new Response(new ReadableStream(), { status: 200 }))
+    const res = await media.request(VALID, undefined, { outgoing })
+    const reader = res.body!.getReader()
+    const pending = reader.read()
+
+    await reader.cancel('gone')
+    await pending
+
+    expect(logger.error).not.toHaveBeenCalled()
+    expect(outgoing.destroy).not.toHaveBeenCalled()
+  })
+
+  // #364: MediaMTX failing mid-file used to reach only node-server's raw print.
+  describe('when the playback server cuts the stream off', () => {
+    const outgoing = { destroy: vi.fn() }
+
+    async function cutOff() {
+      upstream(
+        () =>
+          new Response(
+            new ReadableStream({
+              pull(controller) {
+                controller.error(new TypeError('terminated'))
+              },
+            }),
+            { status: 200 },
+          ),
+      )
+      const res = await media.request(VALID, undefined, { outgoing })
+      void res.body!.getReader().read()
+      await vi.waitFor(() => expect(outgoing.destroy).toHaveBeenCalled())
+    }
+
+    it('logs it through the shared logger', async () => {
+      await cutOff()
+
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ path: 'stream1', err: expect.any(TypeError) }),
+        'Recording playback stream was cut off',
+      )
+    })
+
+    // Ending the response cleanly would save a truncated clip as if it were whole.
+    it('drops the client connection rather than ending the response', async () => {
+      await cutOff()
+
+      expect(outgoing.destroy).toHaveBeenCalledOnce()
+    })
+  })
 })
