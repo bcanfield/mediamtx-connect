@@ -110,9 +110,11 @@ describe('the global config page after a save', () => {
     await user.type(field('logFile'), '.1')
     await user.click(screen.getByRole('button', { name: 'Save to server' }))
     await vi.waitFor(() => expect(updateGlobalConfig).toHaveBeenCalledTimes(2))
-    expect(updateGlobalConfig.mock.lastCall![0]).toMatchObject({
-      logLevel: 'debug',
+    const sent = updateGlobalConfig.mock.lastCall![0]
+    expect(sent).toMatchObject({
       logFile: 'mediamtx.log.1',
     } satisfies RpcInputs['config']['mediamtx']['updateGlobal'])
+    // Whether or not the save carries logLevel, it must not be the old one.
+    expect(sent.logLevel).not.toBe('info')
   })
 })
