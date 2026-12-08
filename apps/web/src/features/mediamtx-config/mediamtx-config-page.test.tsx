@@ -1,4 +1,4 @@
-import type { StubApi } from '@/test/rpc-server'
+import type { RpcInputs, StubApi } from '@/test/rpc-server'
 import { screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
@@ -8,9 +8,12 @@ import { MediaMTXConfigPage } from './mediamtx-config-page'
 const mediamtxInfo = vi.fn<() => unknown>()
 const globalConfig = vi.fn<() => unknown>(() => ({ logLevel: 'info' }))
 
+const updateGlobalConfig = vi.fn<(input: RpcInputs['config']['mediamtx']['updateGlobal']) => void>()
+
 const stub: StubApi = {
   streamsList: () => ({ status: 'connected', hlsAddress: ':8888', remoteMediaMtxUrl: null, streams: [] }),
   globalConfig,
+  updateGlobalConfig,
   mediamtxInfo,
 }
 const server = createRpcServer(stub)
@@ -68,5 +71,48 @@ describe('the global config page', () => {
     expect(await screen.findByText('Invalid Config')).toBeInTheDocument()
     expect(mediamtxInfo).toHaveBeenCalled()
     expect(screen.queryAllByText(/v1\.19\.2/)).toHaveLength(0)
+  })
+})
+
+// The global scope PATCHes the whole form, so a field the form holds a stale
+// value for is written back to MediaMTX by the next save of anything else.
+describe('the global config page after a save', () => {
+  const field = (name: string) => screen.getByRole('textbox', { name })
+
+  // A MediaMTX that keeps what it is sent, so a re-read returns the saved config.
+  const servesWhatItSaves = () => {
+    let conf: unknown = { logLevel: 'info', logFile: 'mediamtx.log' }
+    globalConfig.mockImplementation(() => conf)
+    updateGlobalConfig.mockImplementation(input => {
+      conf = input
+    })
+  }
+
+  const saveLogLevelAsDebug = async (user: Awaited<ReturnType<typeof renderWithProviders>>['user']) => {
+    await formHeading()
+    await user.clear(field('logLevel'))
+    await user.type(field('logLevel'), 'debug')
+    await user.click(screen.getByRole('button', { name: 'Save to server' }))
+    expect(await screen.findByText('MediaMTX config saved')).toBeInTheDocument()
+  }
+
+  it('discards a later edit back to the saved config, not the one the page loaded with', async () => {
+    servesWhatItSaves()
+    const { user } = await renderWithProviders(<MediaMTXConfigPage />)
+    await saveLogLevelAsDebug(user)
+
+    await user.type(field('logFile'), '.1')
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+
+    expect(field('logFile')).toHaveValue('mediamtx.log')
+    expect(field('logLevel')).toHaveValue('debug')
+
+    await user.type(field('logFile'), '.1')
+    await user.click(screen.getByRole('button', { name: 'Save to server' }))
+    await vi.waitFor(() => expect(updateGlobalConfig).toHaveBeenCalledTimes(2))
+    expect(updateGlobalConfig.mock.lastCall![0]).toMatchObject({
+      logLevel: 'debug',
+      logFile: 'mediamtx.log.1',
+    } satisfies RpcInputs['config']['mediamtx']['updateGlobal'])
   })
 })
