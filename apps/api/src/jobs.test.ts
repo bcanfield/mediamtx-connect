@@ -438,7 +438,7 @@ describe('generateScreenshots', () => {
     await flushMicrotasks()
 
     expect(cp.spawn).toHaveBeenCalledOnce()
-    expect(argvOf()).toEqual(['-ss', '00:00:00', '-i', '/rec/cam1/r1.mp4', '-frames:v', '1', '/shots/cam1/r1.png'])
+    expect(argvOf()).toEqual(['-n', '-ss', '00:00:00', '-i', '/rec/cam1/r1.mp4', '-frames:v', '1', '/shots/cam1/r1.png'])
   })
 
   it('never runs more ffmpeg at once than the thumbnail cap', async () => {
@@ -480,6 +480,31 @@ describe('generateScreenshots', () => {
     await flushMicrotasks()
 
     expect(cp.spawn).toHaveBeenCalledTimes(MAX_CONCURRENT_THUMBNAILS + 1)
+  })
+
+  it('does not thumbnail a segment again while an overlapping sweep still has it in flight', async () => {
+    // The boot sweep can still be working through a backlog when the cron fires.
+    mockRecordingsTree(['r0.mp4'])
+
+    generateScreenshots().catch(() => {})
+    await flushMicrotasks()
+    generateScreenshots().catch(() => {})
+    await flushMicrotasks()
+
+    expect(cp.spawn).toHaveBeenCalledOnce()
+  })
+
+  it('retries a segment on the next sweep once a failed ffmpeg has exited', async () => {
+    mockRecordingsTree(['r0.mp4'])
+
+    generateScreenshots().catch(() => {})
+    await flushMicrotasks()
+    proc.emit('close', 1)
+    await flushMicrotasks()
+    generateScreenshots().catch(() => {})
+    await flushMicrotasks()
+
+    expect(cp.spawn).toHaveBeenCalledTimes(2)
   })
 
   it('does not queue a live capture behind a thumbnail backlog', async () => {
