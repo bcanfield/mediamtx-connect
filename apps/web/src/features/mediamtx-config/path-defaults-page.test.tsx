@@ -61,12 +61,9 @@ describe('the path defaults page after a save', () => {
     await user.type(field('recordFormat'), '2')
     await user.click(screen.getByRole('button', { name: 'Save to server' }))
     await vi.waitFor(() => expect(updatePathDefaults).toHaveBeenCalledTimes(2))
-    const sent = updatePathDefaults.mock.lastCall![0]
-    expect(sent).toMatchObject({
+    expect(updatePathDefaults.mock.lastCall![0]).toEqual({
       recordFormat: 'fmp42',
     } satisfies RpcInputs['config']['mediamtx']['updatePathDefaults'])
-    // Whether or not the save carries recordDeleteAfter, it must not be the old one.
-    expect(sent.recordDeleteAfter).not.toBe('24h')
   })
 })
 
