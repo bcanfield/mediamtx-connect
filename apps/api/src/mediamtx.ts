@@ -233,6 +233,7 @@ export function mediaMtxPlayback(config: Pick<AppConfig, 'mediaMtxUrl'>, playbac
       start: string
       duration: number
       format: 'fmp4' | 'mp4'
+      signal: AbortSignal
     }): Promise<Response> => {
       const query = new URLSearchParams({
         path: params.path,
@@ -240,7 +241,7 @@ export function mediaMtxPlayback(config: Pick<AppConfig, 'mediaMtxUrl'>, playbac
         duration: String(params.duration),
         format: params.format,
       })
-      const res = await fetch(`${base}/get?${query.toString()}`)
+      const res = await fetch(`${base}/get?${query.toString()}`, { signal: params.signal })
       if (!res.ok) throw new MediaMtxError(res.status, await errorReason(res), 'GET /get')
       return res
     },

@@ -16,6 +16,9 @@ const alias = { '@': path.resolve(srcDir) }
 // be startup cost for nothing.
 export default defineConfig({
   test: {
+    // Vitest's default (logical cores minus one) over-subscribes a busy laptop
+    // until a 1s form test passes the 5s timeout (#367). CI's 4 vCPUs get 3 anyway.
+    maxWorkers: 3,
     projects: [
       {
         resolve: { alias },

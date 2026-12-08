@@ -29,9 +29,9 @@ export function summarizeStreamRecordings(directoryPath: string): Record<string,
 
   for (const dir of directories) {
     const dirPath = path.join(directoryPath, dir)
-    // Same dotfile rule as listStreamRecordingFiles, or the index count and
+    // Same segment rule as listStreamRecordingFiles, or the index count and
     // the stream page's total disagree.
-    const files = readdirSync(dirPath).filter(f => !f.startsWith('.'))
+    const files = readdirSync(dirPath).filter(isRecordingSegment)
     let latestMtime: Date | null = null
     for (const file of files) {
       const stat = statSync(path.join(dirPath, file))
@@ -45,7 +45,7 @@ export function summarizeStreamRecordings(directoryPath: string): Record<string,
 
 export function listStreamRecordingFiles(recordingsDirectory: string, streamName: string): string[] {
   return readdirSync(path.join(recordingsDirectory, streamName))
-    .filter(f => !f.startsWith('.'))
+    .filter(isRecordingSegment)
     .sort((one, two) => (one > two ? -1 : 1))
 }
 
