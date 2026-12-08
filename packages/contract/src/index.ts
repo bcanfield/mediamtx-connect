@@ -114,6 +114,16 @@ export const GlobalConfigSchema = z.object({
 export type GlobalConfig = z.infer<typeof GlobalConfigSchema>
 export type GlobalConfigFormData = z.input<typeof GlobalConfigSchema>
 
+// What a write may carry, kept apart from the read so a served value can never
+// fail output validation. MediaMTX refuses `writeQueueSize <= 0`, and answers
+// 200 to `udpMaxPayloadSize: 0` before exiting. The other number keys can be 0
+// while the feature using them is off, so those stay MediaMTX's to refuse.
+const positiveInt = z.coerce.number().int().gt(0).optional()
+const GlobalConfigUpdateSchema = GlobalConfigSchema.extend({
+  writeQueueSize: positiveInt,
+  udpMaxPayloadSize: positiveInt,
+})
+
 // MediaMTX serves these from /v3/config/pathdefaults, not /v3/config/global —
 // every path inherits them. Sparse by design: unlisted keys are left alone by
 // the PATCH, and MediaMTX returns many more keys than we surface.
@@ -536,7 +546,7 @@ export const contract = {
     },
     mediamtx: {
       getGlobal: oc.output(GlobalConfigSchema.nullable()),
-      updateGlobal: oc.input(GlobalConfigSchema).output(z.void()),
+      updateGlobal: oc.input(GlobalConfigUpdateSchema).output(z.void()),
       getPathDefaults: oc.output(PathDefaultsSchema.nullable()),
       updatePathDefaults: oc.input(PathDefaultsSchema).output(z.void()),
       // Every configured path, with the live server's view of which are up.
