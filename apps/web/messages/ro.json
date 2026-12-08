@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Reîncearcă",
+    "apiError": {
+      "title": "Această pagină nu a putut fi încărcată",
+      "description": "Serverul Connect nu a răspuns sau a răspuns cu o eroare. Verifică dacă rulează, apoi reîncearcă."
+    },
     "theme": {
       "switchToLight": "Comută la tema luminoasă",
       "switchToDark": "Comută la tema întunecată"

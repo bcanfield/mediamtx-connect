@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Riprova",
+    "apiError": {
+      "title": "Impossibile caricare questa pagina",
+      "description": "Il server di Connect non ha risposto o ha risposto con un errore. Verifica che sia in esecuzione, poi riprova."
+    },
     "theme": {
       "switchToLight": "Passa al tema chiaro",
       "switchToDark": "Passa al tema scuro"

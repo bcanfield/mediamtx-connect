@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Coba lagi",
+    "apiError": {
+      "title": "Tidak dapat memuat halaman ini",
+      "description": "Server Connect tidak menjawab, atau menjawab dengan galat. Pastikan server berjalan, lalu coba lagi."
+    },
     "theme": {
       "switchToLight": "Beralih ke tema terang",
       "switchToDark": "Beralih ke tema gelap"

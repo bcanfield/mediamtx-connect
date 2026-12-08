@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Subukang muli",
+    "apiError": {
+      "title": "Hindi ma-load ang page na ito",
+      "description": "Hindi sumagot ang Connect server, o sumagot ito ng error. Tiyaking tumatakbo ito, saka subukang muli."
+    },
     "theme": {
       "switchToLight": "Lumipat sa light theme",
       "switchToDark": "Lumipat sa dark theme"

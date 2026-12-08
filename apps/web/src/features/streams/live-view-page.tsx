@@ -1,6 +1,7 @@
 import type { StreamsState } from '@connect/contract'
 import { useQueries } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { advertisesOnlyLoopback } from '@/lib/playback'
 import { publishHost, publishTargets } from '@/lib/publish'
@@ -45,6 +46,7 @@ export function LiveViewPage() {
 
   return (
     <PageLayout>
+      <ApiErrorPanel query={streamsQuery} />
       {state?.status === 'connection-error' && (
         <ServerUnreachablePanel
           mediaMtxUrl={state.mediaMtxUrl}

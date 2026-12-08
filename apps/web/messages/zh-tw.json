@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "重試",
+    "apiError": {
+      "title": "無法載入此頁面",
+      "description": "Connect 伺服器沒有回應，或回傳了錯誤。請確認它正在執行，然後重試。"
+    },
     "theme": {
       "switchToLight": "切換為淺色佈景主題",
       "switchToDark": "切換為深色佈景主題"

@@ -5,6 +5,7 @@ import { TriangleAlertIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { Button } from '@/components/ui/button'
 import {
@@ -71,6 +72,7 @@ export function PathConfigPage({ name, section }: { name: string; section?: stri
       {/* Above the editor and independent of it: health is runtime state, and a
           path whose config we can't resolve can still be publishing. */}
       <PathHealthPanel name={name} />
+      <ApiErrorPanel query={pathConfig} />
       {/* Unresolved too: a name nothing publishes to yet is exactly when the
           publish URL is needed. It has no source, so it counts as a publisher. */}
       {(effective || unresolved) && <PublishReadPanel name={name} source={effective?.conf.source} />}

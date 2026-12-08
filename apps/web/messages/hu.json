@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Újra",
+    "apiError": {
+      "title": "Az oldalt nem sikerült betölteni",
+      "description": "A Connect-kiszolgáló nem válaszolt, vagy hibával válaszolt. Ellenőrizd, hogy fut-e, majd próbáld újra."
+    },
     "theme": {
       "switchToLight": "Váltás világos témára",
       "switchToDark": "Váltás sötét témára"

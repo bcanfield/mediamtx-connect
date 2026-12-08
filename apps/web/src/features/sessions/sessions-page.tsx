@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'use-intl'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { Button } from '@/components/ui/button'
 import {
@@ -46,6 +47,7 @@ export function SessionsPage() {
 
   return (
     <PageLayout width="wide" header={t('pageHeader')} subHeader={t('pageSubHeader')}>
+      <ApiErrorPanel query={sessions} />
       {state?.status === 'connection-error' && (
         <ServerUnreachablePanel
           mediaMtxUrl={state.mediaMtxUrl}

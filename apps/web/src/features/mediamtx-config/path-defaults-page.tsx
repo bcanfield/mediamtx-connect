@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'use-intl'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { orpc } from '@/orpc'
 import { MediaMTXConfigForm } from './mediamtx-config-form'
@@ -12,6 +13,7 @@ export function PathDefaultsPage() {
 
   return (
     <PageLayout width="wide" header={t('pathDefaults.pageHeader')} subHeader={t('pathDefaults.pageSubHeader')}>
+      <ApiErrorPanel query={pathDefaults} />
       {pathDefaults.isSuccess &&
         (pathDefaults.data ? (
           <MediaMTXConfigForm

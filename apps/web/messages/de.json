@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Wiederholen",
+    "apiError": {
+      "title": "Diese Seite konnte nicht geladen werden",
+      "description": "Der Connect-Server hat nicht oder mit einem Fehler geantwortet. Prüfe, ob er läuft, und versuche es dann erneut."
+    },
     "theme": {
       "switchToLight": "Zum hellen Design wechseln",
       "switchToDark": "Zum dunklen Design wechseln"
