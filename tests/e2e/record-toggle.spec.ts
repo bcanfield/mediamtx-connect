@@ -58,9 +58,13 @@ test.describe('Stream card record toggle', () => {
 
     materialized = true
     await card.getByRole('button', { name: 'Stream actions' }).click()
+    // The badge flips when the write is sent, so only the write's response says
+    // MediaMTX has it.
+    const written = page.waitForResponse(r => r.url().endsWith('/rpc/config/mediamtx/updatePathConfig'))
     // No longer a stub: this writes, rather than toasting "Not implemented yet".
     await page.getByRole('menuitem', { name: 'Record ON' }).click()
     await expect(card.getByText('REC')).toBeHidden()
+    expect((await written).ok()).toBe(true)
 
     // Wildcard-backed until now, so the write had to materialize an entry.
     const after = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
@@ -94,8 +98,10 @@ test.describe('Stream card record toggle', () => {
     await expect(card.getByText('REC')).toBeHidden()
 
     await card.getByRole('button', { name: 'Stream actions' }).click()
+    const written = page.waitForResponse(r => r.url().endsWith('/rpc/config/mediamtx/updatePathConfig'))
     await page.getByRole('menuitem', { name: 'Record OFF' }).click()
     await expect(card.getByText('REC')).toBeVisible()
+    expect((await written).ok()).toBe(true)
 
     const entry = await (await request.get(`${API}/config/paths/get/${STREAM}`)).json()
     expect(entry.record).toBe(true)
