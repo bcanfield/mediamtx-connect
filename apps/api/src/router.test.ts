@@ -443,7 +443,7 @@ describe('config.mediamtx.updatePathConfig', () => {
   })
 })
 
-// The whole-form scopes refuse the same way a path does, and the form needs the
+// The global and path-defaults scopes refuse the same way a path does, and the form needs the
 // reason just as much to put it back on the field.
 describe.each([
   {
