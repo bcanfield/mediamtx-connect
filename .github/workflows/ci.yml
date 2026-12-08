@@ -240,8 +240,10 @@ jobs:
           context: .
           load: true
           tags: mediamtx-connect:smoke
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Own scope: docker.yml's multi-arch release writes the same cache, and
+          # with a shared default scope each run's export replaced the other's.
+          cache-from: type=gha,scope=image-smoke
+          cache-to: type=gha,mode=max,scope=image-smoke
       - name: Run container
         run: |
           docker run -d --name mediamtx-connect-smoke -p 3000:3000 \

@@ -398,7 +398,7 @@ All in `packages/contract/src/index.ts` (the only place API shapes are defined):
 ## 13. Docker & Runtime
 
 ### 13.1 Production image (`Dockerfile`)
-- **Turborepo-pruned multi-stage build** — `turbo prune --docker` → pnpm install with BuildKit store cache → `turbo build` → `pnpm deploy --legacy --prod` for a self-contained output. The build stages run on `$BUILDPLATFORM`, so the arm64 image reuses the native JS build instead of rebuilding under QEMU.
+- **Turborepo-pruned multi-stage build** — `turbo prune --docker` (turbo version read from `pnpm-lock.yaml`) → pnpm install with BuildKit store cache → `turbo build` → `pnpm deploy --legacy --prod` for a self-contained output. The build stages run on `$BUILDPLATFORM`, so the arm64 image reuses the native JS build instead of rebuilding under QEMU.
 - **Single process serves everything** — Hono serves the SPA build from `/app/public`, the oRPC API, and media streaming on port 3000.
 - **Runtime: `node:24-alpine` + ffmpeg** — ffmpeg is required for live snapshots and thumbnail generation. Alpine's package keeps the image near 430 MB where Debian's took it to 940 MB; npm, corepack and yarn are removed. See `docs/ARCHITECTURE.md` § Packaging for the distroless and musl trade-offs.
 - **Precompressed, cache-friendly SPA** — the web build writes `.br`/`.gz` beside each text asset and the server picks one by `Accept-Encoding` (the main bundle goes from ~930 KB to ~234 KB on the wire). Hashed `/assets/*` files are `Cache-Control: immutable` for a year; the shell and other root files are `no-cache`, as is the shell when it answers a stale asset URL. `apps/web/vite.config.ts` (`precompress`), `apps/api/src/spa.ts`

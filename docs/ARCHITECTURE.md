@@ -92,7 +92,7 @@ Layout rules:
 
 ## Packaging
 
-The `Dockerfile` runs `turbo prune --docker`, then `pnpm install` with a BuildKit store cache, `turbo build`, and `pnpm deploy --legacy --prod` into a self-contained `/prod/api`. The SPA build is copied to `apps/api/public`. `serveStatic` resolves that path from `import.meta.url`, not the working directory, because the image makes no working-directory guarantee.
+The `Dockerfile` runs `turbo prune --docker` with the turbo version the lockfile pins, then `pnpm install` with a BuildKit store cache, `turbo build`, and `pnpm deploy --legacy --prod` into a self-contained `/prod/api`. The SPA build is copied to `apps/api/public`. `serveStatic` resolves that path from `import.meta.url`, not the working directory, because the image makes no working-directory guarantee.
 
 The build stages run on `$BUILDPLATFORM`. Their output is plain JavaScript with no native modules, so the arm64 image reuses the native build instead of installing and building again under QEMU. Only the runtime stage is per-arch. A native dependency in the API's production deps would break this and would need the build moved back into the per-arch stage.
 

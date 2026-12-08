@@ -12,7 +12,11 @@ RUN corepack enable
 FROM base AS pruner
 WORKDIR /repo
 COPY . .
-RUN pnpm dlx turbo@2 prune @connect/api @connect/web --docker
+# Same turbo the lockfile pins, so the image prunes with what CI tested and
+# Renovate's catalog bump moves both.
+RUN TURBO_VERSION=$(sed -n '/^    turbo:$/{n;n;s/^ *version: //p;q;}' pnpm-lock.yaml) \
+  && test -n "$TURBO_VERSION" \
+  && pnpm dlx "turbo@$TURBO_VERSION" prune @connect/api @connect/web --docker
 
 FROM base AS builder
 WORKDIR /repo
