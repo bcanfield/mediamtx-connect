@@ -285,6 +285,28 @@ describe('the day timeline', () => {
     expect(await screen.findByText('90:00')).toBeInTheDocument()
   })
 
+  // A refetch (every window refocus) hands back new span objects: their Dates
+  // defeat the query cache's structural sharing.
+  it('keeps the open span selected across a refetch, so a second click still closes it', async () => {
+    const { user, container, queryClient } = await renderDay()
+    const row = () => screen.getByRole('button', { name: /^10:00:00 AM – 11:00:00 AM/ })
+    await user.click(row())
+    expect(row()).toHaveAttribute('aria-pressed', 'true')
+
+    // A third span, so there is something to wait on: the refetch has rendered.
+    const sixToSeven = { start: new Date(2026, 2, 14, 18, 0, 0), duration: 3600 }
+    timeline = () => ({ status: 'available', spans: [TEN_TO_ELEVEN, HALF_TWO_TO_FOUR, sixToSeven] })
+    await queryClient.invalidateQueries()
+    await screen.findByRole('button', { name: /^06:00:00 PM – 07:00:00 PM/ })
+
+    expect(row()).toHaveAttribute('aria-pressed', 'true')
+    expect(container.querySelector('video')).toBeInTheDocument()
+
+    await user.click(row())
+    expect(row()).toHaveAttribute('aria-pressed', 'false')
+    expect(container.querySelector('video')).not.toBeInTheDocument()
+  })
+
   it("shows the playback server's own reason when it refuses", async () => {
     timeline = () => {
       throw new ORPCError('BAD_GATEWAY', { message: 'authentication failed' })
