@@ -38,6 +38,9 @@ beforeAll(() => {
   // Finder litter, newer than any recording.
   writeAt(path.join(recordings, 'stream1', '.DS_Store'), '2026-07-03T10:00:00Z')
   writeAt(path.join(recordings, 'stream2', '2026-07-01_10-00-00.mp4'), '2026-07-01T10:00:00Z')
+  // Not segments: a stray file newer than any recording, and a subdirectory.
+  writeAt(path.join(recordings, 'stream2', 'notes.txt'), '2026-07-03T10:00:00Z')
+  mkdirSync(path.join(recordings, 'stream2', 'clips'))
   writeFileSync(path.join(recordings, 'dotted', 'a.mp4'), '')
   writeFileSync(path.join(recordings, 'dotted', '.partial.mp4'), '')
 
@@ -95,6 +98,12 @@ describe('summarizeStreamRecordings', () => {
     expect(summary.stream2?.latestMtime).toEqual(new Date('2026-07-01T10:00:00Z'))
   })
 
+  it('counts and dates only recording segments, not stray files or subdirectories', () => {
+    const summary = summarizeStreamRecordings(config.recordingsDirectory)
+
+    expect(summary.stream2).toEqual({ count: 1, latestMtime: new Date('2026-07-01T10:00:00Z') })
+  })
+
   it('throws when the recordings directory is not there', () => {
     expect(() => summarizeStreamRecordings(path.join(root, 'gone'))).toThrow(/ENOENT/)
   })
@@ -112,6 +121,12 @@ describe('listStreamRecordingFiles', () => {
     const files = listStreamRecordingFiles(config.recordingsDirectory, 'dotted')
 
     expect(files).toEqual(['a.mp4'])
+  })
+
+  it('lists only recording segments, not stray files or subdirectories', () => {
+    const files = listStreamRecordingFiles(config.recordingsDirectory, 'stream2')
+
+    expect(files).toEqual(['2026-07-01_10-00-00.mp4'])
   })
 
   it('throws when the stream has no directory', () => {
