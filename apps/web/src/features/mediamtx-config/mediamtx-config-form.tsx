@@ -72,7 +72,10 @@ export function MediaMTXConfigForm<T extends FieldValues>({
     }
   }
 
-  const onReset = () => form.reset(conf)
+  // Back to what was last saved, which `conf` can predate: a scope that
+  // writes the whole config would then send the old value out again. The
+  // defaults are always a whole T here: `conf`, or the values of a save.
+  const onReset = () => form.reset(form.formState.defaultValues as T)
 
   // Jump straight there rather than smooth-scrolling the whole page past every
   // section above it. Sections are rendered by the time this runs.
