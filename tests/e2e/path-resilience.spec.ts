@@ -1,43 +1,6 @@
-import type { APIRequestContext, APIResponse, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-
-const API = 'http://localhost:9997/v3'
-
-// MediaMTX restarts its API listener on every path config write, so a pooled
-// socket can die mid-request (see publish-urls.spec.ts). Retrying gets a fresh
-// one and rides out the moment the listener is down, so every call through
-// here has to be safe to repeat. `done` says which statuses count as success.
-async function mediamtx(
-  send: () => Promise<APIResponse>,
-  done: (response: APIResponse) => boolean = response => response.ok(),
-): Promise<APIResponse> {
-  let response: APIResponse | undefined
-  await expect
-    .poll(async () => {
-      try {
-        response = await send()
-        return done(response)
-      } catch {
-        return false
-      }
-    })
-    .toBe(true)
-  return response!
-}
-
-// `replace` creates the entry or overwrites it, so a retry after an add that
-// landed but lost its response doesn't come back "already exists".
-function putPath(request: APIRequestContext, name: string, data: Record<string, unknown>) {
-  return mediamtx(() => request.post(`${API}/config/paths/replace/${name}`, { data }))
-}
-
-// A retry after a delete that landed sees 404, which is the same outcome.
-function deletePath(request: APIRequestContext, name: string) {
-  return mediamtx(
-    () => request.delete(`${API}/config/paths/delete/${name}`),
-    response => response.ok() || response.status() === 404,
-  )
-}
+import { API, deletePath, mediamtx, putPath } from './mediamtx'
 
 function saveButton(page: Page) {
   return page.getByTestId('save-bar').getByRole('button', { name: 'Save to server' })

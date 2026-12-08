@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
-
-const PATH_DEFAULTS_API = 'http://localhost:9997/v3/config/pathdefaults'
+import { patchDefaults } from './mediamtx'
 
 test.describe('MediaMTX Path Defaults Page', () => {
   // The round-trip test writes to live MediaMTX. It reverts through the UI as
@@ -14,7 +13,7 @@ test.describe('MediaMTX Path Defaults Page', () => {
 
   test.afterEach(async ({ request }) => {
     if (touched === null) return
-    await request.patch(`${PATH_DEFAULTS_API}/patch`, { data: { recordDeleteAfter: touched } })
+    await patchDefaults(request, { recordDeleteAfter: touched })
     touched = null
   })
 
