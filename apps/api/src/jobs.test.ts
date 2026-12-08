@@ -438,7 +438,16 @@ describe('generateScreenshots', () => {
     await flushMicrotasks()
 
     expect(cp.spawn).toHaveBeenCalledOnce()
-    expect(argvOf()).toEqual(['-n', '-ss', '00:00:00', '-i', '/rec/cam1/r1.mp4', '-frames:v', '1', '/shots/cam1/r1.png'])
+    expect(argvOf()).toEqual([
+      '-n',
+      '-ss',
+      '00:00:00',
+      '-i',
+      '/rec/cam1/r1.mp4',
+      '-frames:v',
+      '1',
+      '/shots/cam1/r1.png',
+    ])
   })
 
   it('never runs more ffmpeg at once than the thumbnail cap', async () => {
