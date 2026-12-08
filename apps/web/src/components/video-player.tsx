@@ -1,5 +1,5 @@
+import type Hls from 'hls.js'
 import type { PlaybackMode, PlaybackProtocol } from '@/lib/playback'
-import Hls from 'hls.js'
 import { useEffect, useRef } from 'react'
 import { logger } from '@/lib/logger'
 import { resolveTransport } from '@/lib/playback'
@@ -44,8 +44,17 @@ export function VideoPlayer({
     let whepResource: string | null = null
     const teardown = new AbortController()
 
-    const startHls = () => {
+    const startHls = async () => {
       reportRef.current?.('hls')
+
+      // Loaded on first use: hls.js is a third of the bundle and WebRTC
+      // playback never needs it.
+      const loaded = await import('hls.js').catch((error: unknown) => {
+        logger.error('hls.js failed to load', { hlsUrl, error })
+        return null
+      })
+      if (!loaded || disposed) return
+      const Hls = loaded.default
 
       if (!Hls.isSupported()) {
         video.src = hlsUrl
@@ -87,7 +96,7 @@ export function VideoPlayer({
         whepResource = null
       }
       video.srcObject = null
-      if (!disposed) startHls()
+      if (!disposed) await startHls()
     }
 
     const startWebrtc = async (url: string) => {
@@ -124,7 +133,7 @@ export function VideoPlayer({
       reportRef.current?.(null)
 
       if (!whepUrl || resolveTransport(mode, whepUrl) === 'hls') {
-        startHls()
+        await startHls()
         return
       }
 

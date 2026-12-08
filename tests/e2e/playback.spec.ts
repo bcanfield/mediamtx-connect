@@ -59,5 +59,17 @@ test.describe('Live playback protocol', () => {
     // The honest half: LOW-LAT asked for WebRTC and didn't get it, so the card
     // says WebRTC was unavailable rather than quietly reading HLS.
     await expect(card.getByText('WEBRTC UNAVAILABLE')).toBeVisible()
+
+    // Needs MediaMTX's live HLS muxer and the browser's real MSE: the pill is
+    // set before hls.js has loaded a single byte, so it would read HLS over a
+    // player that never started. Frames arriving and the clock moving is the
+    // stream actually playing.
+    const video = card.locator('video')
+    const currentTime = () => video.evaluate(element => (element as HTMLVideoElement).currentTime)
+    await expect
+      .poll(() => video.evaluate(element => (element as HTMLVideoElement).readyState), { timeout: 15_000 })
+      .toBeGreaterThanOrEqual(2)
+    const startedAt = await currentTime()
+    await expect.poll(currentTime, { timeout: 10_000 }).toBeGreaterThan(startedAt)
   })
 })
