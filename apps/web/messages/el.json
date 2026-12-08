@@ -551,7 +551,7 @@
         "plaintextNotice": "Το MediaMTX αποθηκεύει αυτές τις διευθύνσεις URL, μαζί με τα κλειδιά ροής, ως απλό κείμενο στη διαμόρφωσή του και τις επιστρέφει χωρίς απόκρυψη από το API του."
       },
       "errors": {
-        "invalidSource": "Το MediaMTX δεν θα το δεχτεί αυτό. Χρησιμοποίησε publisher, redirect, rpiCamera ή ένα URL που ξεκινά με rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// ή wheps://."
+        "invalidSource": "Το MediaMTX δεν θα το δεχτεί αυτό. Χρησιμοποίησε publisher, redirect, rpiCamera ή ένα URL που ξεκινά με {schemes}."
       },
       "help": {
         "source": "Από πού προέρχεται η ροή: publisher (κάτι δημοσιεύει σε αυτή τη διαδρομή), redirect, rpiCamera ή ένα URL από το οποίο τη λαμβάνει το MediaMTX.",

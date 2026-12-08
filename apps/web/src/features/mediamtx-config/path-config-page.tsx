@@ -1,10 +1,11 @@
 import type { PathConfigResult } from '@connect/contract'
+import { PATH_SOURCE_URL_SCHEMES } from '@connect/contract'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { useTranslations } from 'use-intl'
+import { useFormatter, useTranslations } from 'use-intl'
 import { PageLayout } from '@/components/page-layout'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,9 +27,15 @@ import { pathConfigScope } from './sections'
 
 export function PathConfigPage({ name, section }: { name: string; section?: string }) {
   const t = useTranslations('Config')
+  const format = useFormatter()
   const queryClient = useQueryClient()
   // The form re-arms its scroll spy whenever the scope's identity changes.
-  const invalidSource = t('mediamtxForm.errors.invalidSource')
+  const invalidSource = t('mediamtxForm.errors.invalidSource', {
+    schemes: format.list(
+      PATH_SOURCE_URL_SCHEMES.map(scheme => `${scheme}://`),
+      { type: 'disjunction' },
+    ),
+  })
   const scope = useMemo(() => pathConfigScope(invalidSource), [invalidSource])
   const options = orpc.config.mediamtx.getPathConfig.queryOptions({ input: { name } })
   const pathConfig = useQuery(options)

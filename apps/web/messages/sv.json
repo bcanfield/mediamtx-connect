@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX lagrar dessa URL:er, inklusive strömnycklar, i klartext i sin konfiguration och returnerar dem omaskerade från sitt API."
       },
       "errors": {
-        "invalidSource": "MediaMTX godtar inte det här. Använd publisher, redirect, rpiCamera eller en URL som börjar med rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// eller wheps://."
+        "invalidSource": "MediaMTX godtar inte det här. Använd publisher, redirect, rpiCamera eller en URL som börjar med {schemes}."
       },
       "help": {
         "source": "Var strömmen kommer ifrån: publisher (något publicerar till den här sökvägen), redirect, rpiCamera eller en URL som MediaMTX hämtar den från.",

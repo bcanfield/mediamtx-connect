@@ -170,12 +170,37 @@ export const PathDefaultsSchema = z.object({
 export type PathDefaults = z.infer<typeof PathDefaultsSchema>
 export type PathDefaultsFormData = z.input<typeof PathDefaultsSchema>
 
-// MediaMTX's own whitelist for a path's `source` (its conf validation): three
-// keywords, or a URL in one of the schemes it can pull from. Mirrored here so a
-// typo is caught by the form instead of coming back as a refused PATCH.
+// MediaMTX's own whitelist for a path's `source` (the switch in its
+// internal/conf/path.go): three keywords, or a URL in one of the schemes it can
+// pull from. Mirrored here so a typo is caught by the form instead of coming
+// back as a refused PATCH. The schemes are the union of v1.20.0 through v1.22.1:
+// `moqt` arrived in v1.21, `hls`/`hlss` in v1.22, and an older MediaMTX refuses
+// them with its own "invalid source" error, which lands on the field anyway.
 const PATH_SOURCE_KEYWORDS = ['publisher', 'redirect', 'rpiCamera']
 
-const PATH_SOURCE_URL_SCHEMES = ['rtsp', 'rtsps', 'rtmp', 'rtmps', 'http', 'https', 'udp', 'srt', 'whep', 'wheps']
+export const PATH_SOURCE_URL_SCHEMES = [
+  'rtsp',
+  'rtsps',
+  'rtsp+http',
+  'rtsps+http',
+  'rtsp+ws',
+  'rtsps+ws',
+  'rtmp',
+  'rtmps',
+  'hls',
+  'hlss',
+  'http',
+  'https',
+  'udp',
+  'udp+mpegts',
+  'unix+mpegts',
+  'udp+rtp',
+  'unix+rtp',
+  'srt',
+  'moqt',
+  'whep',
+  'wheps',
+]
 
 export function isValidPathSource(source: string): boolean {
   return (

@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX는 스트림 키를 포함한 이 URL들을 설정에 평문으로 저장하며, API에서도 가리지 않고 반환합니다."
       },
       "errors": {
-        "invalidSource": "MediaMTX가 이 값을 받아들이지 않습니다. publisher, redirect, rpiCamera 또는 rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep://, wheps:// 로 시작하는 URL을 사용하세요."
+        "invalidSource": "MediaMTX가 이 값을 받아들이지 않습니다. publisher, redirect, rpiCamera 또는 {schemes} 로 시작하는 URL을 사용하세요."
       },
       "help": {
         "source": "스트림의 출처: publisher(무언가가 이 경로로 발행), redirect, rpiCamera 또는 MediaMTX가 가져올 URL.",

@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX ukládá tyto adresy URL včetně klíčů streamu v konfiguraci jako prostý text a vrací je ze svého API bez zakrytí."
       },
       "errors": {
-        "invalidSource": "MediaMTX tuto hodnotu nepřijme. Použij publisher, redirect, rpiCamera nebo URL začínající na rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// či wheps://."
+        "invalidSource": "MediaMTX tuto hodnotu nepřijme. Použij publisher, redirect, rpiCamera nebo URL začínající na {schemes}."
       },
       "help": {
         "source": "Odkud stream pochází: publisher (něco publikuje do této cesty), redirect, rpiCamera nebo URL, ze které si ho MediaMTX stahuje.",

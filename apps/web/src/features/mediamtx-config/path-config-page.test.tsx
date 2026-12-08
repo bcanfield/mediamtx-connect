@@ -294,7 +294,10 @@ describe('editing the source', () => {
     await retypeSource(view.user, 'rtsp:/old.lan/live')
 
     expect(
-      await within(screen.getByTestId('field-source')).findByText(/MediaMTX won't accept this/),
+      // The schemes come from the contract's list, not the message catalogue.
+      await within(screen.getByTestId('field-source')).findByText(
+        /MediaMTX won't accept this\..* rtsp:\/\/, .*moqt:\/\/, .*or wheps:\/\/\.$/,
+      ),
     ).toBeInTheDocument()
     await view.user.click(screen.getByRole('button', { name: 'Save to server' }))
     expect(updatePathConfig).not.toHaveBeenCalled()

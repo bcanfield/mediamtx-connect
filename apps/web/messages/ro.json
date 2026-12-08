@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX stochează aceste URL-uri, inclusiv cheile de flux, în text simplu în configurația sa și le returnează nemascate din API-ul său."
       },
       "errors": {
-        "invalidSource": "MediaMTX nu va accepta această valoare. Folosește publisher, redirect, rpiCamera sau un URL care începe cu rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// sau wheps://."
+        "invalidSource": "MediaMTX nu va accepta această valoare. Folosește publisher, redirect, rpiCamera sau un URL care începe cu {schemes}."
       },
       "help": {
         "source": "De unde vine fluxul: publisher (ceva publică pe această cale), redirect, rpiCamera sau un URL de unde îl preia MediaMTX.",

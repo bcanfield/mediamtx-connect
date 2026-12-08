@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX slaat deze URL's, inclusief streamsleutels, als platte tekst op in zijn configuratie en geeft ze onafgeschermd terug via zijn API."
       },
       "errors": {
-        "invalidSource": "MediaMTX accepteert dit niet. Gebruik publisher, redirect, rpiCamera of een URL die begint met rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// of wheps://."
+        "invalidSource": "MediaMTX accepteert dit niet. Gebruik publisher, redirect, rpiCamera of een URL die begint met {schemes}."
       },
       "help": {
         "source": "Waar de stream vandaan komt: publisher (iets publiceert naar dit pad), redirect, rpiCamera of een URL waar MediaMTX hem ophaalt.",

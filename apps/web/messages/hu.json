@@ -551,7 +551,7 @@
         "plaintextNotice": "A MediaMTX ezeket az URL-eket a streamkulcsokkal együtt egyszerű szövegként tárolja a konfigurációjában, és kitakarás nélkül adja vissza az API-jából."
       },
       "errors": {
-        "invalidSource": "A MediaMTX ezt nem fogadja el. Használd a publisher, redirect vagy rpiCamera értéket, illetve egy rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// vagy wheps:// kezdetű URL-t."
+        "invalidSource": "A MediaMTX ezt nem fogadja el. Használd a publisher, redirect vagy rpiCamera értéket, illetve egy {schemes} kezdetű URL-t."
       },
       "help": {
         "source": "Honnan érkezik a stream: publisher (valami erre az útvonalra publikál), redirect, rpiCamera, vagy egy URL, ahonnan a MediaMTX lehúzza.",

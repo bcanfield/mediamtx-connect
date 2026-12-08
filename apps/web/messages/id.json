@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX menyimpan URL ini, termasuk kunci stream, sebagai teks biasa di konfigurasinya dan mengembalikannya tanpa disamarkan dari API-nya."
       },
       "errors": {
-        "invalidSource": "MediaMTX tidak akan menerima nilai ini. Gunakan publisher, redirect, rpiCamera, atau URL yang diawali rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep://, atau wheps://."
+        "invalidSource": "MediaMTX tidak akan menerima nilai ini. Gunakan publisher, redirect, rpiCamera, atau URL yang diawali {schemes}."
       },
       "help": {
         "source": "Dari mana stream berasal: publisher (sesuatu mem-publish ke path ini), redirect, rpiCamera, atau URL yang ditarik MediaMTX.",

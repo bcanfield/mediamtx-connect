@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX хранит эти URL, включая ключи потока, открытым текстом в своей конфигурации и возвращает их без маскировки через свой API."
       },
       "errors": {
-        "invalidSource": "MediaMTX не примет это значение. Используйте publisher, redirect, rpiCamera или URL, начинающийся с rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// или wheps://."
+        "invalidSource": "MediaMTX не примет это значение. Используйте publisher, redirect, rpiCamera или URL, начинающийся с {schemes}."
       },
       "help": {
         "source": "Откуда берётся поток: publisher (что-то публикует на этот путь), redirect, rpiCamera или URL, с которого MediaMTX его забирает.",
