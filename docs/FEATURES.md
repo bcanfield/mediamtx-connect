@@ -496,7 +496,7 @@ All in `packages/contract/src/index.ts` (the only place API shapes are defined):
   - shadcn primitive rule relaxations scoped to `apps/web/src/components/ui/**`.
 - **oxfmt** (`.oxfmtrc.json`) formats JS/TS/JSON/YAML and sorts imports. Markdown, CSS and HTML are left alone.
 - **Repo-config checks** (`scripts/repo-config.test.mjs`) — every dependency uses `catalog:`, no unused catalog entry, required pnpm settings present, tracked JSON is strict and has no duplicate keys.
-- **`tsc --noEmit` per package** via `pnpm typecheck` (Turborepo).
+- **`tsc --noEmit` per package** via `pnpm typecheck` (Turborepo), then over `tests/e2e/` and `playwright.config.ts` (`tests/e2e/tsconfig.json`), which are in no workspace package.
 
 ### 15.3 Scripts (root `package.json`)
 | Script | Purpose |
@@ -504,7 +504,7 @@ All in `packages/contract/src/index.ts` (the only place API shapes are defined):
 | `pnpm dev` | Seeds sample data into `.dev-data/`, starts MediaMTX + fake streams (Docker), then runs web (5173) + api (3000) via turbo. Zero config. The seed is the first link in the `&&` chain, not a `predev` hook, so it can't be skipped by a pnpm config that disables pre/post scripts. |
 | `pnpm dev:stop` | Stop the dev Docker stack (MediaMTX + fake streams). |
 | `pnpm build` | Turbo-cached build of all packages + SPA copy into `apps/api/public`. |
-| `pnpm typecheck` | TypeScript type check per package. |
+| `pnpm typecheck` | TypeScript type check per package, then `typecheck:e2e` for the Playwright specs and config. |
 | `pnpm lint` / `lint:fix` | oxlint check / fix, type-aware. |
 | `pnpm format` / `format:check` | oxfmt write / check. |
 | `pnpm i18n:check` | Message-key parity + README translation staleness (runs both checks below). |
