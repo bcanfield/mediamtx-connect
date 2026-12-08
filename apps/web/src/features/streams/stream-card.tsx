@@ -298,7 +298,7 @@ export function StreamCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-lg">
               <DropdownMenuItem asChild>
-                <Link href={`/recordings/${streamName}`}>{t('menu.viewRecordings')}</Link>
+                <Link href={`/recordings/${encodeURIComponent(streamName)}`}>{t('menu.viewRecordings')}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={snapshotNow} disabled={takeSnapshot.isPending}>
                 {t('menu.takeSnapshot')}

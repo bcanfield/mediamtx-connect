@@ -20,15 +20,29 @@ export interface StreamSummary {
   latestMtime: Date | null
 }
 
-export function summarizeStreamRecordings(directoryPath: string): Record<string, StreamSummary> {
-  const directories = readdirSync(directoryPath, { withFileTypes: true })
-    .filter(dirent => dirent.isDirectory())
-    .map(dirent => dirent.name)
+// Every directory under `baseDir`, at any depth, that directly holds a file
+// `holds` accepts, named by its `/`-joined path below `baseDir`. With the
+// default recordPath that is the MediaMTX path name, and a nested path
+// (`cam/front`) lands in nested directories. `cam` and `cam/front` can both be
+// paths, so a stream directory is still walked for streams below it.
+export function streamDirectories(baseDir: string, holds: (fileName: string) => boolean): string[] {
+  const found: string[] = []
+  const walk = (relative: string) => {
+    const entries = readdirSync(path.join(baseDir, relative), { withFileTypes: true })
+    if (relative && entries.some(entry => !entry.isDirectory() && holds(entry.name))) found.push(relative)
+    for (const entry of entries) {
+      if (entry.isDirectory() && !entry.name.startsWith('.')) walk(relative ? `${relative}/${entry.name}` : entry.name)
+    }
+  }
+  walk('')
+  return found
+}
 
+export function summarizeStreamRecordings(directoryPath: string): Record<string, StreamSummary> {
   const summary: Record<string, StreamSummary> = {}
 
-  for (const dir of directories) {
-    const dirPath = path.join(directoryPath, dir)
+  for (const stream of streamDirectories(directoryPath, isRecordingSegment)) {
+    const dirPath = path.join(directoryPath, stream)
     // Same segment rule as listStreamRecordingFiles, or the index count and
     // the stream page's total disagree.
     const files = readdirSync(dirPath).filter(isRecordingSegment)
@@ -37,7 +51,7 @@ export function summarizeStreamRecordings(directoryPath: string): Record<string,
       const stat = statSync(path.join(dirPath, file))
       if (!latestMtime || stat.mtime > latestMtime) latestMtime = stat.mtime
     }
-    summary[dir] = { count: files.length, latestMtime }
+    summary[stream] = { count: files.length, latestMtime }
   }
 
   return summary

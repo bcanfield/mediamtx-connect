@@ -85,7 +85,7 @@ function StreamSummaryCard({ stream }: { stream: RecordingStreamSummary }) {
 
   return (
     <Link
-      href={`/recordings/${stream.name}`}
+      href={`/recordings/${encodeURIComponent(stream.name)}`}
       data-testid="stream-summary-card"
       className={cn(
         mediaCardShell,
