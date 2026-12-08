@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "无法连接 MediaMTX",
       "unreachableLead": "MediaMTX API 无响应，地址：",
+      "loadFailedTitle": "无法加载流",
       "openAppConfig": "打开应用配置",
       "retry": "重试",
       "retryCountdown": "{seconds} 秒后自动重试"

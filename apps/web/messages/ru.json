@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Не удаётся подключиться к MediaMTX",
       "unreachableLead": "Нет ответа от API MediaMTX по адресу",
+      "loadFailedTitle": "Не удалось загрузить трансляции",
       "openAppConfig": "Открыть настройки приложения",
       "retry": "Повторить",
       "retryCountdown": "автоповтор через {seconds} с"

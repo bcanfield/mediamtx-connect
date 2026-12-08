@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "A MediaMTX nem érhető el",
       "unreachableLead": "Nincs válasz a MediaMTX API-tól a következő címen:",
+      "loadFailedTitle": "A folyamok nem tölthetők be",
       "openAppConfig": "Alkalmazás konfiguráció megnyitása",
       "retry": "Újra",
       "retryCountdown": "automatikus újrapróbálkozás {seconds} mp múlva"

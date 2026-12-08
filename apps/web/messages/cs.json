@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX není dostupné",
       "unreachableLead": "Žádná odpověď od API MediaMTX na",
+      "loadFailedTitle": "Streamy se nepodařilo načíst",
       "openAppConfig": "Otevřít konfiguraci aplikace",
       "retry": "Zkusit znovu",
       "retryCountdown": "automatický pokus za {seconds} s"

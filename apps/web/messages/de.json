@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX nicht erreichbar",
       "unreachableLead": "Keine Antwort von der MediaMTX-API unter",
+      "loadFailedTitle": "Streams konnten nicht geladen werden",
       "openAppConfig": "App-Konfiguration öffnen",
       "retry": "Wiederholen",
       "retryCountdown": "automatischer Neuversuch in {seconds}s"

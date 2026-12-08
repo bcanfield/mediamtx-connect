@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Can't reach MediaMTX",
       "unreachableLead": "No response from the MediaMTX API at",
+      "loadFailedTitle": "Couldn't load streams",
       "openAppConfig": "Open App Config",
       "retry": "Retry",
       "retryCountdown": "auto-retry in {seconds}s"

@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX:ää ei tavoiteta",
       "unreachableLead": "Ei vastausta MediaMTX-API:lta osoitteessa",
+      "loadFailedTitle": "Striimejä ei voitu ladata",
       "openAppConfig": "Avaa sovelluksen asetukset",
       "retry": "Yritä uudelleen",
       "retryCountdown": "automaattinen uudelleenyritys {seconds} s kuluttua"

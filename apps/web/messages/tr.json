@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX'e ulaşılamıyor",
       "unreachableLead": "MediaMTX API'sinden yanıt alınamadı:",
+      "loadFailedTitle": "Akışlar yüklenemedi",
       "openAppConfig": "Uygulama yapılandırmasını aç",
       "retry": "Tekrar dene",
       "retryCountdown": "{seconds} sn içinde otomatik yeniden deneme"

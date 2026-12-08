@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Kan inte nå MediaMTX",
       "unreachableLead": "Inget svar från MediaMTX-API:et på",
+      "loadFailedTitle": "Det gick inte att läsa in strömmarna",
       "openAppConfig": "Öppna appkonfiguration",
       "retry": "Försök igen",
       "retryCountdown": "automatiskt nytt försök om {seconds}s"

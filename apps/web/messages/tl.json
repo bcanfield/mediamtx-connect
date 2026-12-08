@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Hindi maabot ang MediaMTX",
       "unreachableLead": "Walang tugon mula sa MediaMTX API sa",
+      "loadFailedTitle": "Hindi ma-load ang mga stream",
       "openAppConfig": "Buksan ang App Config",
       "retry": "Subukang muli",
       "retryCountdown": "awtomatikong susubukan muli sa {seconds}s"

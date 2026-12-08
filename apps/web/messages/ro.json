@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX nu poate fi accesat",
       "unreachableLead": "Niciun răspuns de la API-ul MediaMTX la",
+      "loadFailedTitle": "Fluxurile nu au putut fi încărcate",
       "openAppConfig": "Deschide configurarea aplicației",
       "retry": "Reîncearcă",
       "retryCountdown": "reîncercare automată în {seconds} s"

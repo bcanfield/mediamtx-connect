@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "ไม่สามารถเข้าถึง MediaMTX",
       "unreachableLead": "ไม่มีการตอบสนองจาก MediaMTX API ที่",
+      "loadFailedTitle": "โหลดสตรีมไม่ได้",
       "openAppConfig": "เปิดการตั้งค่าแอป",
       "retry": "ลองอีกครั้ง",
       "retryCountdown": "ลองใหม่อัตโนมัติใน {seconds} วิ"

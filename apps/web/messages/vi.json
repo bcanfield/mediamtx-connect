@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Không thể kết nối MediaMTX",
       "unreachableLead": "Không có phản hồi từ API MediaMTX tại",
+      "loadFailedTitle": "Không thể tải luồng",
       "openAppConfig": "Mở Cấu hình ứng dụng",
       "retry": "Thử lại",
       "retryCountdown": "tự động thử lại sau {seconds} giây"

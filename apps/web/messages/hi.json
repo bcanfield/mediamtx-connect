@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "MediaMTX तक नहीं पहुँचा जा सकता",
       "unreachableLead": "इस पते पर MediaMTX API से कोई प्रतिक्रिया नहीं:",
+      "loadFailedTitle": "स्ट्रीम लोड नहीं हो सकीं",
       "openAppConfig": "ऐप कॉन्फ़िगरेशन खोलें",
       "retry": "पुनः प्रयास करें",
       "retryCountdown": "{seconds} सेकंड में स्वतः पुनः प्रयास"

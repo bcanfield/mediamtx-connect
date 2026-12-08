@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "無法連線 MediaMTX",
       "unreachableLead": "MediaMTX API 無回應，位址：",
+      "loadFailedTitle": "無法載入串流",
       "openAppConfig": "開啟應用程式設定",
       "retry": "重試",
       "retryCountdown": "{seconds} 秒後自動重試"

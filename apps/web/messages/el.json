@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Δεν είναι δυνατή η πρόσβαση στο MediaMTX",
       "unreachableLead": "Καμία απόκριση από το API του MediaMTX στο",
+      "loadFailedTitle": "Αδυναμία φόρτωσης ροών",
       "openAppConfig": "Άνοιγμα ρυθμίσεων εφαρμογής",
       "retry": "Επανάληψη",
       "retryCountdown": "αυτόματη επανάληψη σε {seconds} δ."

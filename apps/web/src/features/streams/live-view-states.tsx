@@ -69,6 +69,23 @@ export function ServerUnreachablePanel({
   )
 }
 
+export function StreamsLoadFailedPanel({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations('Streams.errors')
+
+  return (
+    <StatusPanel
+      tone="error"
+      icon={<X aria-hidden className="size-4" />}
+      title={t('loadFailedTitle')}
+      action={
+        <Button size="sm" variant="outline" onClick={onRetry}>
+          {t('retry')}
+        </Button>
+      }
+    />
+  )
+}
+
 export function ZeroStreamsPanel({ targets }: { targets: PublishTarget[] }) {
   const t = useTranslations('Streams.empty')
 

@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Tidak dapat menjangkau MediaMTX",
       "unreachableLead": "Tidak ada respons dari API MediaMTX di",
+      "loadFailedTitle": "Tidak dapat memuat aliran",
       "openAppConfig": "Buka konfigurasi aplikasi",
       "retry": "Coba lagi",
       "retryCountdown": "coba ulang otomatis dalam {seconds} dtk"

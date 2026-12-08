@@ -49,6 +49,7 @@
     "errors": {
       "unreachableTitle": "Brak połączenia z MediaMTX",
       "unreachableLead": "Brak odpowiedzi od API MediaMTX pod adresem",
+      "loadFailedTitle": "Nie udało się wczytać transmisji",
       "openAppConfig": "Otwórz konfigurację aplikacji",
       "retry": "Spróbuj ponownie",
       "retryCountdown": "automatyczna ponowna próba za {seconds} s"

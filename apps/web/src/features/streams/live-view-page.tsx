@@ -7,7 +7,13 @@ import { publishHost, publishTargets } from '@/lib/publish'
 import { toIceServers } from '@/lib/whep'
 import { orpc } from '@/orpc'
 import { LiveStreamsView } from './live-streams-view'
-import { PlaybackUrlBanner, ServerUnreachablePanel, WebrtcHostBanner, ZeroStreamsPanel } from './live-view-states'
+import {
+  PlaybackUrlBanner,
+  ServerUnreachablePanel,
+  StreamsLoadFailedPanel,
+  WebrtcHostBanner,
+  ZeroStreamsPanel,
+} from './live-view-states'
 
 function isConnectedState(state: StreamsState | undefined): state is Extract<StreamsState, { status: 'connected' }> {
   return state?.status === 'connected'
@@ -21,6 +27,9 @@ export function LiveViewPage() {
     queries: [orpc.streams.list.queryOptions(), orpc.config.mediamtx.getGlobal.queryOptions()],
   })
   const state = streamsQuery.data
+  // Not `isError`: the header polls this query, and with nothing cached each
+  // refetch goes back to pending for the length of its retries.
+  const streamsFailed = state === undefined && streamsQuery.failureCount > 0
 
   const connected = isConnectedState(state) ? state : null
   const remoteMediaMtxUrl = connected?.remoteMediaMtxUrl ?? null
@@ -45,6 +54,8 @@ export function LiveViewPage() {
 
   return (
     <PageLayout>
+      {streamsFailed && <StreamsLoadFailedPanel onRetry={streamsQuery.refetch} />}
+
       {state?.status === 'connection-error' && (
         <ServerUnreachablePanel
           mediaMtxUrl={state.mediaMtxUrl}
