@@ -17,7 +17,7 @@ export function PathDefaultsPage() {
           <MediaMTXConfigForm
             scope={PATH_DEFAULTS_SCOPE}
             conf={pathDefaults.data}
-            onSave={values => updatePathDefaults.mutateAsync(values)}
+            onSave={(_values, changed) => updatePathDefaults.mutateAsync(changed)}
           />
         ) : (
           <div className="text-control text-muted-foreground">{t('invalidConfig')}</div>

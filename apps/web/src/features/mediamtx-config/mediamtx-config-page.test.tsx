@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import type { RpcInputs, StubApi } from '@/test/rpc-server'
 import { screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { createRpcServer } from '@/test/rpc-server'
@@ -74,17 +76,17 @@ describe('the global config page', () => {
   })
 })
 
-// The global scope PATCHes the whole form, so a field the form holds a stale
-// value for is written back to MediaMTX by the next save of anything else.
+// A form that looks clean but shows a value older than the last save invites
+// the operator to trust it.
 describe('the global config page after a save', () => {
   const field = (name: string) => screen.getByRole('textbox', { name })
 
-  // A MediaMTX that keeps what it is sent, so a re-read returns the saved config.
+  // A MediaMTX that applies each PATCH to what it holds, so a re-read returns the saved config.
   const servesWhatItSaves = () => {
-    let conf: unknown = { logLevel: 'info', logFile: 'mediamtx.log' }
+    let conf: Record<string, unknown> = { logLevel: 'info', logFile: 'mediamtx.log' }
     globalConfig.mockImplementation(() => conf)
     updateGlobalConfig.mockImplementation(input => {
-      conf = input
+      conf = { ...conf, ...input }
     })
   }
 
@@ -116,5 +118,74 @@ describe('the global config page after a save', () => {
     } satisfies RpcInputs['config']['mediamtx']['updateGlobal'])
     // Whether or not the save carries logLevel, it must not be the old one.
     expect(sent.logLevel).not.toBe('info')
+  })
+})
+
+// Unmounts the page and mounts it again under the same query cache, which is
+// what navigating to another page and back does.
+const REVISIT = 'leave or come back'
+function Revisitable({ children }: { children: ReactNode }) {
+  const [shown, setShown] = useState(true)
+  return (
+    <>
+      <button type="button" onClick={() => setShown(s => !s)}>
+        {REVISIT}
+      </button>
+      {shown && children}
+    </>
+  )
+}
+
+describe('a save on the global config page', () => {
+  const field = (name: string) => screen.getByRole('textbox', { name })
+
+  // The form mounts from the cached read, which predates the first save. A
+  // save that sent that value along would undo it.
+  it('sends only the edited key, so a return visit cannot undo an earlier save', async () => {
+    // A MediaMTX that applies each PATCH to what it holds.
+    let held: Record<string, unknown> = { logLevel: 'info', logFile: 'mediamtx.log' }
+    globalConfig.mockImplementation(() => held)
+    updateGlobalConfig.mockImplementation(input => {
+      held = { ...held, ...input }
+    })
+    const { user } = await renderWithProviders(
+      <Revisitable>
+        <MediaMTXConfigPage />
+      </Revisitable>,
+    )
+    await formHeading()
+
+    await user.clear(field('logLevel'))
+    await user.type(field('logLevel'), 'debug')
+    await user.click(screen.getByRole('button', { name: 'Save to server' }))
+    expect(await screen.findByText('MediaMTX config saved')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: REVISIT }))
+    await user.click(screen.getByRole('button', { name: REVISIT }))
+    await formHeading()
+
+    await user.type(field('logFile'), '.1')
+    await user.click(screen.getByRole('button', { name: 'Save to server' }))
+    await vi.waitFor(() => expect(updateGlobalConfig).toHaveBeenCalledTimes(2))
+
+    expect(updateGlobalConfig.mock.lastCall![0]).toEqual({
+      logFile: 'mediamtx.log.1',
+    } satisfies RpcInputs['config']['mediamtx']['updateGlobal'])
+    expect(held).toEqual({ logLevel: 'debug', logFile: 'mediamtx.log.1' })
+  })
+
+  // Omitting a cleared key would keep MediaMTX's old value; `[]` is its "none".
+  it('sends an emptied list as []', async () => {
+    globalConfig.mockImplementation(() => ({ webrtc: true, webrtcAdditionalHosts: ['10.0.0.5'] }))
+    const { user } = await renderWithProviders(<MediaMTXConfigPage />)
+    await formHeading()
+
+    await user.clear(field('webrtcAdditionalHosts'))
+    await user.click(screen.getByRole('button', { name: 'Save to server' }))
+    await vi.waitFor(() => expect(updateGlobalConfig).toHaveBeenCalled())
+
+    expect(updateGlobalConfig.mock.lastCall![0]).toEqual({
+      webrtcAdditionalHosts: [],
+    } satisfies RpcInputs['config']['mediamtx']['updateGlobal'])
   })
 })

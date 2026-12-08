@@ -44,7 +44,7 @@ describe('path hooks save warning', () => {
   })
 })
 
-// The global scope PATCHes the whole form, so whatever a cleared field holds is
+// The global scope PATCHes every edited key, so whatever a cleared field holds is
 // what MediaMTX receives. It refuses `[""]` for most list keys and `0` for every
 // number key, and `udpMaxPayloadSize: 0` makes it exit.
 describe('cleared global fields', () => {
