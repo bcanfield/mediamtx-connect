@@ -122,4 +122,21 @@ describe('polling', () => {
 
     expect(pathHealth).toHaveBeenCalledTimes(whileOpen)
   })
+
+  it('pauses while the tab is in the background', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    pathHealth.mockReturnValue(LIVE)
+    await renderWithProviders(<PathHealthPanel name="stream1" />)
+    expect(await screen.findByText('LIVE')).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(20_000))
+    const whileVisible = pathHealth.mock.calls.length
+    expect(whileVisible).toBeGreaterThan(1)
+
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+
+    expect(pathHealth).toHaveBeenCalledTimes(whileVisible)
+    visibility.mockRestore()
+  })
 })
