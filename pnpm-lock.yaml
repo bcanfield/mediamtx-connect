@@ -191,6 +191,9 @@ importers:
       '@axe-core/playwright':
         specifier: 'catalog:'
         version: 4.14.0(playwright-core@1.65.0)
+      '@connect/typescript-config':
+        specifier: workspace:*
+        version: link:packages/typescript-config
       '@e18e/eslint-plugin':
         specifier: 'catalog:'
         version: 0.8.1(eslint@10.12.0(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.93.0(oxlint-tsgolint@7.0.2006))
@@ -203,6 +206,9 @@ importers:
       '@semantic-release/git':
         specifier: 'catalog:'
         version: 11.0.1(semantic-release@25.0.9(supports-color@7.2.0)(typescript@7.0.2))(supports-color@7.2.0)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       conventional-changelog-conventionalcommits:
         specifier: 'catalog:'
         version: 9.3.1

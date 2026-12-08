@@ -71,11 +71,16 @@ const captureGate = createSpawnGate(MAX_CONCURRENT_CAPTURES)
 export const MAX_CONCURRENT_THUMBNAILS = maxSpawnsPerJob
 const thumbnailGate = createSpawnGate(MAX_CONCURRENT_THUMBNAILS)
 
+// Thumbnails queued or running, so a sweep that overlaps the previous one does
+// not spawn a second ffmpeg for the same PNG.
+const thumbnailsInFlight = new Set<string>()
+
 // Test-only: the gates are module-level shared state, so a suite that spawns
 // without driving each process to close must reset them between cases.
 export function __resetSpawnGates() {
   captureGate.reset()
   thumbnailGate.reset()
+  thumbnailsInFlight.clear()
 }
 
 // Grab a first-frame thumbnail off one recording. Acquires a permit first and
@@ -85,7 +90,9 @@ async function generateScreenshot(inputFile: string, outputFile: string): Promis
   await thumbnailGate.acquire()
 
   return new Promise(resolve => {
-    const proc = cp.spawn('ffmpeg', ['-ss', '00:00:00', '-i', inputFile, '-frames:v', '1', outputFile])
+    // -n: never overwrite. Without it ffmpeg asks before replacing a PNG that
+    // appeared since the scan and waits on stdin forever, holding its permit.
+    const proc = cp.spawn('ffmpeg', ['-n', '-ss', '00:00:00', '-i', inputFile, '-frames:v', '1', outputFile])
 
     // A failed spawn fires both 'error' and 'close', so release the permit
     // exactly once — a double release would over-count the gate and let an extra
@@ -140,7 +147,9 @@ export async function generateScreenshots() {
     for (const segment of missing) {
       const inputFile = path.join(recordingDirectory, segment)
       const outputFile = path.join(streamScreenshotDirectory, `${path.parse(segment).name}.png`)
-      pending.push(generateScreenshot(inputFile, outputFile))
+      if (thumbnailsInFlight.has(outputFile)) continue
+      thumbnailsInFlight.add(outputFile)
+      pending.push(generateScreenshot(inputFile, outputFile).finally(() => thumbnailsInFlight.delete(outputFile)))
     }
   }
 

@@ -128,13 +128,26 @@ media.get('/playback/get', async c => {
   if (format === 'mp4' && duration > 3600) return c.text('An MP4 clip can be at most 3600 seconds long', 400)
 
   const config = await getAppConfig()
+  // A client that cancels while MediaMTX is still preparing the file aborts the
+  // upstream request. Only until it answers: after that a closed client cancels
+  // the body by itself, and aborting the fetch too would error the stream.
+  const preparing = new AbortController()
+  const cancel = () => preparing.abort()
+  c.req.raw.signal.addEventListener('abort', cancel)
   try {
     const global = await mediaMtxApi(config).configGlobalGet()
-    const upstream = await mediaMtxPlayback(config, global.playbackAddress).get({ path, start, duration, format })
+    const upstream = await mediaMtxPlayback(config, global.playbackAddress).get({
+      path,
+      start,
+      duration,
+      format,
+      signal: preparing.signal,
+    })
+    c.req.raw.signal.removeEventListener('abort', cancel)
     return new Response(upstream.body, { headers: { 'Content-Type': 'video/mp4' } })
   } catch (error) {
     if (error instanceof MediaMtxError && error.status === 404) return c.text('Recording not found', 404)
-    logger.error({ err: error, path }, 'Failed to proxy recording playback')
+    if (!c.req.raw.signal.aborted) logger.error({ err: error, path }, 'Failed to proxy recording playback')
     return c.text("Could not reach MediaMTX's playback server", 502)
   }
 })
