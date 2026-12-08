@@ -22,6 +22,10 @@ beforeAll(() => {
   writeFileSync(join(root, 'index.html'), '<!doctype html><title>shell</title>')
   mkdirSync(join(root, 'assets'))
   writeFileSync(join(root, 'assets', 'app.js'), 'console.log(1)')
+  // Stand-ins for the .br/.gz the web build writes beside each asset. Distinct
+  // bodies, so a test can tell which file was served.
+  writeFileSync(join(root, 'assets', 'app.js.br'), 'brotli-body')
+  writeFileSync(join(root, 'assets', 'app.js.gz'), 'gzip-body')
   writeFileSync(join(root, 'favicon.svg'), '<svg/>')
   app = mountSpa(new Hono(), root)
 })
@@ -74,6 +78,58 @@ describe('real assets are still themselves', () => {
 
     expect(res.status).toBe(200)
     expect(await res.text()).toContain('<title>shell</title>')
+  })
+})
+
+describe('precompressed assets', () => {
+  it('serves the brotli copy to a browser that accepts it', async () => {
+    const res = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'gzip, deflate, br' } })
+
+    expect(res.headers.get('content-encoding')).toBe('br')
+    expect(res.headers.get('content-type')).toContain('javascript')
+    expect(res.headers.get('vary')).toContain('Accept-Encoding')
+    expect(await res.text()).toBe('brotli-body')
+  })
+
+  it('falls back to gzip without brotli', async () => {
+    const res = await app.request('/assets/app.js', { headers: { 'Accept-Encoding': 'gzip' } })
+
+    expect(res.headers.get('content-encoding')).toBe('gzip')
+    expect(await res.text()).toBe('gzip-body')
+  })
+
+  it('serves the plain file to a client that accepts no encoding', async () => {
+    const res = await app.request('/assets/app.js')
+
+    expect(res.headers.get('content-encoding')).toBeNull()
+    expect(await res.text()).toBe('console.log(1)')
+  })
+})
+
+describe('cache headers', () => {
+  it('marks hashed assets immutable', async () => {
+    const res = await app.request('/assets/app.js')
+
+    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+  })
+
+  it('makes the shell revalidate, at the root and on a client route', async () => {
+    expect((await app.request('/')).headers.get('cache-control')).toBe('no-cache')
+    expect((await app.request('/recordings/stream1')).headers.get('cache-control')).toBe('no-cache')
+  })
+
+  it('makes a root-level file revalidate', async () => {
+    const res = await app.request('/favicon.svg')
+
+    expect(res.headers.get('cache-control')).toBe('no-cache')
+  })
+
+  it('never caches the shell as immutable when it answers a missing asset', async () => {
+    // A stale /assets URL after an upgrade gets index.html (see above). Caching
+    // that for a year would pin the browser to a broken page.
+    const res = await app.request('/assets/does-not-exist.js')
+
+    expect(res.headers.get('cache-control')).toBe('no-cache')
   })
 })
 

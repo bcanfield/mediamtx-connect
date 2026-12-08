@@ -336,7 +336,7 @@ HTTP endpoints (Hono, `apps/api/src/server.ts` + `apps/api/src/media.ts`):
 | `/media/screenshots/{streamName}/{file}.png` | Specific recording thumbnail |
 | `/media/recordings/{streamName}/{file}` | MP4 stream (Range-capable); `?download` for attachment |
 | `/media/playback/get?path=&start=&duration=&format=` | A recorded time range as one fMP4 (default) or plain MP4 (≤ 1 h), proxied from MediaMTX's playback server |
-| `/manifest.webmanifest`, `/*` | PWA manifest + SPA shell (static serve + fallback) |
+| `/manifest.webmanifest`, `/*` | PWA manifest + SPA shell (static serve + fallback; precompressed, hashed assets immutable) |
 
 ---
 
@@ -398,9 +398,10 @@ All in `packages/contract/src/index.ts` (the only place API shapes are defined):
 ## 13. Docker & Runtime
 
 ### 13.1 Production image (`Dockerfile`)
-- **Turborepo-pruned multi-stage build** — `turbo prune --docker` → pnpm install with BuildKit store cache → `turbo build` → `pnpm deploy --legacy --prod` for a self-contained output.
+- **Turborepo-pruned multi-stage build** — `turbo prune --docker` → pnpm install with BuildKit store cache → `turbo build` → `pnpm deploy --legacy --prod` for a self-contained output. The build stages run on `$BUILDPLATFORM`, so the arm64 image reuses the native JS build instead of rebuilding under QEMU.
 - **Single process serves everything** — Hono serves the SPA build from `/app/public`, the oRPC API, and media streaming on port 3000.
-- **Runtime: `node:24-bookworm-slim` + ffmpeg** — ffmpeg is required for thumbnail generation; see `docs/ARCHITECTURE.md` § Packaging for the distroless trade-off.
+- **Runtime: `node:24-alpine` + ffmpeg** — ffmpeg is required for live snapshots and thumbnail generation. Alpine's package keeps the image near 430 MB where Debian's took it to 940 MB; npm, corepack and yarn are removed. See `docs/ARCHITECTURE.md` § Packaging for the distroless and musl trade-offs.
+- **Precompressed, cache-friendly SPA** — the web build writes `.br`/`.gz` beside each text asset and the server picks one by `Accept-Encoding` (the main bundle goes from ~930 KB to ~234 KB on the wire). Hashed `/assets/*` files are `Cache-Control: immutable` for a year; the shell and other root files are `no-cache`, as is the shell when it answers a stale asset URL. `apps/web/vite.config.ts` (`precompress`), `apps/api/src/spa.ts`
 - **Pre-created mount points** — `/recordings`, `/screenshots`, `/data` (config.json), owned by the non-root `node` user.
 - **Production-shaped env defaults** — bootstrap env vars (`BACKEND_SERVER_MEDIAMTX_URL=http://mediamtx`, `MEDIAMTX_API_PORT=9997`, `REMOTE_MEDIAMTX_URL=http://localhost`, `MEDIAMTX_RECORDINGS_DIR=/recordings`, `MEDIAMTX_SCREENSHOTS_DIR=/screenshots`) come from the Zod schema in `apps/api/src/env.ts`, so `docker run` with no env produces a valid first-boot seed. Override at `docker run` time to skip the in-app `/config` step. Under compose `REMOTE_MEDIAMTX_URL` is no longer left to that default — it is derived from `REMOTE_MEDIAMTX_HOST` (§13.2). `REMOTE_MEDIAMTX_HOST` itself is compose-only and is **not** in `env.ts`: the app has no use for a bare host.
 - **Non-root `node` user**.

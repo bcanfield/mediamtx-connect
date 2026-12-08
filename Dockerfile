@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-bookworm-slim AS base
+# Build stages run on the builder's own arch: their output is plain JS, so the
+# arm64 image needn't install and build under QEMU. Only `runner` is per-arch.
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
@@ -25,13 +27,15 @@ RUN cp -r apps/web/dist apps/api/public
 # runtime image doesn't have (pnpm #9883). Alternative: inject-workspace-packages.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter @connect/api deploy --legacy --prod /prod/api
 
-# slim instead of distroless: the app shells out to ffmpeg for snapshots and
-# thumbnails, and slim gives us a real distro package for it
-# (docs/ARCHITECTURE.md § Packaging).
-FROM node:24-bookworm-slim AS runner
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg \
-  && rm -rf /var/lib/apt/lists/*
+# Alpine, not distroless or Debian: the app shells out to ffmpeg for snapshots
+# and thumbnails, and Alpine's ffmpeg package is ~165 MB where Debian's pulls in
+# ~590 MB of GPU and desktop libraries (docs/ARCHITECTURE.md § Packaging).
+# npm, corepack and yarn go too: nothing runs them at runtime.
+FROM node:24-alpine AS runner
+RUN apk add --no-cache ffmpeg \
+  && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /prod/api /app
