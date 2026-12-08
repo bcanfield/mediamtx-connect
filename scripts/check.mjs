@@ -17,7 +17,8 @@
 //              its output names only what you touched.
 //   typecheck  turbo typecheck, unscoped. Turbo already scopes by package (14ms
 //              on a full cache hit) and tsc has no useful file-level mode, so
-//              there is nothing left to narrow.
+//              there is nothing left to narrow. `pnpm typecheck` then runs tsc
+//              over tests/e2e (~0.8s, uncached: it is not a turbo package).
 //   test       vitest --changed, which resolves the module graph and runs only
 //              the tests an edit can reach.
 //   i18n       skipped unless a message catalogue, a README or its sync hashes

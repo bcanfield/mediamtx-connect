@@ -53,7 +53,7 @@ export function MediaMTXConfigPage({ section }: { section?: string }) {
             scope={scope}
             conf={globalConf.data}
             initialSection={section}
-            onSave={values => updateGlobalConfig.mutateAsync(values)}
+            onSave={(_values, changed) => updateGlobalConfig.mutateAsync(changed)}
           />
         ) : (
           <div className="text-control text-muted-foreground">{t('invalidConfig')}</div>

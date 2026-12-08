@@ -2,6 +2,7 @@ import { createReadStream, existsSync, readdirSync } from 'node:fs'
 import { Readable } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAppConfig } from './config-store'
+import { logger } from './logger'
 import { media } from './media'
 
 // Factories (not automock) so the real modules never load — config-store pulls in
@@ -243,5 +244,44 @@ describe('recording playback proxy', () => {
     const res = await media.request(VALID)
 
     expect(res.status).toBe(502)
+  })
+
+  /** The signal the proxy gave its playback server fetch. */
+  function playbackSignal(): AbortSignal | null | undefined {
+    return fetchMock.mock.calls.find(([url]) => String(url).includes(':9996/'))?.[1]?.signal
+  }
+
+  /** A client that cancels while the playback server is still preparing its answer. */
+  function cancelsWhilePreparing(): AbortSignal {
+    const client = new AbortController()
+    upstream(() => {
+      client.abort()
+      return Promise.reject(client.signal.reason)
+    })
+    return client.signal
+  }
+
+  // #364: without the signal MediaMTX keeps building an MP4 nobody will fetch.
+  it('aborts the playback server request when the client cancels before it answers', async () => {
+    await media.request(VALID, { signal: cancelsWhilePreparing() })
+
+    expect(playbackSignal()?.aborted).toBe(true)
+  })
+
+  it('does not log a cancelled download as a failure', async () => {
+    await media.request(VALID, { signal: cancelsWhilePreparing() })
+
+    expect(logger.error).not.toHaveBeenCalled()
+  })
+
+  // Aborting a fetch whose body is being streamed errors the body, and the
+  // server prints that; a closed client already cancels the body on its own.
+  it('leaves the playback server response alone when the client cancels mid-stream', async () => {
+    const client = new AbortController()
+    await media.request(VALID, { signal: client.signal })
+
+    client.abort()
+
+    expect(playbackSignal()?.aborted).toBe(false)
   })
 })

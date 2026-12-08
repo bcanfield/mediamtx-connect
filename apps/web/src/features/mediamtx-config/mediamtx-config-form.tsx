@@ -30,9 +30,10 @@ export function MediaMTXConfigForm<T extends FieldValues>({
 }: {
   scope: ConfigScope<T>
   conf: T
-  // `changed` holds only the keys the operator edited. Scopes that PATCH a
-  // whole config ignore it; the path scope sends it as its sparse override so
-  // untouched keys keep tracking path defaults (ADR 0002).
+  // `changed` holds only the keys the operator edited, and is what every scope
+  // sends. The form can hold an older read than MediaMTX does, so an untouched
+  // key is never written back; on a path it keeps tracking path defaults (ADR
+  // 0002).
   onSave: (values: T, changed: Partial<T>) => Promise<unknown>
   // Section to land on, for deep links that mean one group of keys.
   initialSection?: string
@@ -72,7 +73,10 @@ export function MediaMTXConfigForm<T extends FieldValues>({
     }
   }
 
-  const onReset = () => form.reset(conf)
+  // Back to what was last saved, which `conf` can predate: the old value
+  // would show again on a form that looks clean. The defaults are always a
+  // whole T here: `conf`, or the values of a save.
+  const onReset = () => form.reset(form.formState.defaultValues as T)
 
   // Jump straight there rather than smooth-scrolling the whole page past every
   // section above it. Sections are rendered by the time this runs.

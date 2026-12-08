@@ -43,7 +43,7 @@ ADR 0005 moved most coverage down the stack: the recordings index and detail pag
 - Wrote api logic a browser can't observe — a cron, a spawned process, a timer, a filesystem fallback → **Unit**.
 - Changed a script under `scripts/` → **Scripts**. `scripts/` is not a workspace package, `pnpm test:scripts` covers it (`vitest run --dir scripts`) and `pnpm test` runs it after `turbo test`. There is deliberately **no root `vitest.config.ts`** — `apps/api` has no config of its own and would inherit one, which turns its suite into "No test files found". `pnpm check` does **not** run these — `test:changed` is a turbo task and turbo only sees workspace packages — so run `pnpm test:scripts` (or `pnpm verify`) when you edit one. Export the logic from its own module (`check-args.mjs`) rather than testing it by running the script — `check.mjs` shells out to lint, typecheck and Vitest, so importing it means running the whole inner loop.
 - Changed the static/SPA-fallback wiring → **API serving** (`spa.test.ts` mounts it against a fixture root).
-- Needs a live MediaMTX write, a real peer connection, or a real ffmpeg → **E2E**, and say in a comment which of those it is. That sentence is the entry fee: if you cannot name one, the test belongs a layer down.
+- Needs a live MediaMTX write, a real peer connection, or a real ffmpeg → **E2E**, and say in a comment which of those it is. That sentence is the entry fee: if you cannot name one, the test belongs a layer down. The specs and `playwright.config.ts` are in no workspace package, so `pnpm typecheck` runs `tsc -p tests/e2e` after `turbo typecheck` (`tests/e2e/tsconfig.json`; there is deliberately no root `tsconfig.json`). Playwright itself strips types without checking them.
 
 ## Commands
 

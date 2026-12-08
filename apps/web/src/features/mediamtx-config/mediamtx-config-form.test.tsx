@@ -44,7 +44,7 @@ describe('path hooks save warning', () => {
   })
 })
 
-// The global scope PATCHes the whole form, so whatever a cleared field holds is
+// The global scope PATCHes every edited key, so whatever a cleared field holds is
 // what MediaMTX receives. It refuses `[""]` for most list keys and `0` for every
 // number key, and `udpMaxPayloadSize: 0` makes it exit.
 describe('cleared global fields', () => {
@@ -194,6 +194,20 @@ describe('enum fields', () => {
 
     expect(within(group).getByRole('radio', { name: 'no' })).toBeChecked()
     expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument()
+  })
+
+  it('puts a changed choice and a flipped switch back on Discard', async () => {
+    const view = await renderWithProviders(
+      <MediaMTXConfigForm scope={GLOBAL_SCOPE} conf={{ ...served, metrics: true }} onSave={noop} />,
+    )
+    const group = screen.getByRole('radiogroup', { name: 'authMethod' })
+
+    await view.user.click(within(group).getByRole('radio', { name: 'http' }))
+    await view.user.click(screen.getByRole('switch', { name: 'metrics' }))
+    await view.user.click(screen.getByRole('button', { name: 'Discard' }))
+
+    expect(within(group).getByRole('radio', { name: 'internal' })).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'metrics' })).toBeChecked()
   })
 })
 

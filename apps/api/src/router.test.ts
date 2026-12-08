@@ -443,7 +443,7 @@ describe('config.mediamtx.updatePathConfig', () => {
   })
 })
 
-// The whole-form scopes refuse the same way a path does, and the form needs the
+// The global and path-defaults scopes refuse the same way a path does, and the form needs the
 // reason just as much to put it back on the field.
 describe.each([
   {
@@ -485,6 +485,51 @@ describe.each([
       code: 'INTERNAL_SERVER_ERROR',
       message: fallback,
     })
+  })
+})
+
+// MediaMTX answers 200 to `udpMaxPayloadSize: 0` and then exits (#363), so the
+// contract has to stop it: the web form's own check doesn't cover other callers.
+describe('config.mediamtx global number keys', () => {
+  beforeEach(() => {
+    vi.mocked(getAppConfig).mockResolvedValue(CONFIG)
+    vi.mocked(mediaMtxApi).mockReturnValue(api as unknown as ReturnType<typeof mediaMtxApi>)
+  })
+
+  afterEach(() => {
+    vi.resetAllMocks()
+  })
+
+  it.each([
+    { key: 'udpMaxPayloadSize', value: 0 },
+    { key: 'udpMaxPayloadSize', value: -1 },
+    { key: 'udpMaxPayloadSize', value: 1452.5 },
+    { key: 'udpMaxPayloadSize', value: '' },
+    { key: 'udpMaxPayloadSize', value: null },
+    { key: 'writeQueueSize', value: 0 },
+    { key: 'writeQueueSize', value: -512 },
+    { key: 'writeQueueSize', value: 512.5 },
+    { key: 'writeQueueSize', value: '' },
+  ])('refuses $key: $value without writing to MediaMTX', async ({ key, value }) => {
+    await expect(call(router.config.mediamtx.updateGlobal, { [key]: value })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    })
+    expect(api.configGlobalPatch).not.toHaveBeenCalled()
+  })
+
+  it('patches a positive integer', async () => {
+    await call(router.config.mediamtx.updateGlobal, { udpMaxPayloadSize: 1452, writeQueueSize: 512 })
+
+    expect(api.configGlobalPatch).toHaveBeenCalledWith({ udpMaxPayloadSize: 1452, writeQueueSize: 512 })
+  })
+
+  // MediaMTX only checks the multicast ports and hlsSegmentCount while the
+  // feature using them is on, so it can serve 0 for those; the read must survive it.
+  it('still reads a config in which MediaMTX serves 0', async () => {
+    const served = { udpMaxPayloadSize: 0, multicastRTPPort: 0, multicastRTCPPort: 0, hlsSegmentCount: 0 }
+    api.configGlobalGet.mockResolvedValue(served)
+
+    await expect(call(router.config.mediamtx.getGlobal, undefined)).resolves.toEqual(served)
   })
 })
 

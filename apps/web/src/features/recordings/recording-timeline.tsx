@@ -135,7 +135,9 @@ function DayTimeline({ streamName, day, spans }: { streamName: string; day: Date
     return unit(Math.round(seconds), 'second')
   }
 
-  const toggle = (span: RecordingSpan) => setSelected(current => (current === span ? null : span))
+  // By start, not identity: a refetch returns new span objects.
+  const isSelected = (span: RecordingSpan) => selected?.start.getTime() === span.start.getTime()
+  const toggle = (span: RecordingSpan) => setSelected(isSelected(span) ? null : span)
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-3">
@@ -179,7 +181,7 @@ function DayTimeline({ streamName, day, spans }: { streamName: string; day: Date
               }}
               className={cn(
                 'absolute inset-y-0 min-w-0.5 bg-link/70 hover:bg-link focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-                selected === span && 'bg-link',
+                isSelected(span) && 'bg-link',
               )}
             />
           ))}
@@ -208,10 +210,10 @@ function DayTimeline({ streamName, day, spans }: { streamName: string; day: Date
               <button
                 type="button"
                 onClick={() => toggle(span)}
-                aria-pressed={selected === span}
+                aria-pressed={isSelected(span)}
                 className={cn(
                   'w-full rounded-md px-2 py-1 text-left font-mono text-meta tabular-nums transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20',
-                  selected === span && 'bg-accent text-foreground',
+                  isSelected(span) && 'bg-accent text-foreground',
                 )}
               >
                 {describe(span)}
