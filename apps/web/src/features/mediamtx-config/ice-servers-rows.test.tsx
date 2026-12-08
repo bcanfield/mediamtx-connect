@@ -29,7 +29,7 @@ afterAll(() => server.close())
 
 // MediaMTX's PATCH replaces `webrtcICEServers2` wholesale, so what a save sends
 // for that key is the list the server ends up with.
-describe('WebRTC ICE servers', () => {
+describe('global config ICE servers', () => {
   async function renderPage() {
     const view = await renderWithProviders(<MediaMTXConfigPage />)
     await screen.findByLabelText('ICE server 1 URL')
