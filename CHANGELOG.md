@@ -1,3 +1,19 @@
+## [2.6.17](https://github.com/bcanfield/mediamtx-connect/compare/2.6.16...2.6.17) (2026-12-09)
+
+### Bug Fixes
+
+* abort the playback /get upstream when the client cancels ([#399](https://github.com/bcanfield/mediamtx-connect/issues/399)) ([4a0f971](https://github.com/bcanfield/mediamtx-connect/commit/4a0f971f46103ba0e1137cf56272e7c5c9aca5cd)), closes [#364](https://github.com/bcanfield/mediamtx-connect/issues/364) [#364](https://github.com/bcanfield/mediamtx-connect/issues/364)
+* **contract:** refuse a non-positive writeQueueSize or udpMaxPayloadSize on updateGlobal ([#401](https://github.com/bcanfield/mediamtx-connect/issues/401)) ([2dc551c](https://github.com/bcanfield/mediamtx-connect/commit/2dc551c819be8e3c851e501e521ddb37c744c297)), closes [#363](https://github.com/bcanfield/mediamtx-connect/issues/363) [#352](https://github.com/bcanfield/mediamtx-connect/issues/352) [#341](https://github.com/bcanfield/mediamtx-connect/issues/341) [#363](https://github.com/bcanfield/mediamtx-connect/issues/363) [#363](https://github.com/bcanfield/mediamtx-connect/issues/363) [#363](https://github.com/bcanfield/mediamtx-connect/issues/363)
+* count and list only recording segments ([#397](https://github.com/bcanfield/mediamtx-connect/issues/397)) ([13cf9ed](https://github.com/bcanfield/mediamtx-connect/commit/13cf9eda556548e999b9fc745507b3b4b2991829)), closes [#366](https://github.com/bcanfield/mediamtx-connect/issues/366)
+* discard MediaMTX config edits back to the last saved values ([#398](https://github.com/bcanfield/mediamtx-connect/issues/398)) ([0e93b9a](https://github.com/bcanfield/mediamtx-connect/commit/0e93b9a1bc496707bdebf41ccc93ef3d6ec1a323)), closes [#395](https://github.com/bcanfield/mediamtx-connect/issues/395)
+* keep the timeline's selected span across a refetch ([#407](https://github.com/bcanfield/mediamtx-connect/issues/407)) ([adfcacd](https://github.com/bcanfield/mediamtx-connect/commit/adfcacdb44e15e08af50e86b379e0461c870f28b))
+* save only the edited keys from the global and path-defaults config pages ([#404](https://github.com/bcanfield/mediamtx-connect/issues/404)) ([385c752](https://github.com/bcanfield/mediamtx-connect/commit/385c7528073d3075f149c5ad79fbb9c9bae3386c)), closes [#398](https://github.com/bcanfield/mediamtx-connect/issues/398) [#398](https://github.com/bcanfield/mediamtx-connect/issues/398) [#360](https://github.com/bcanfield/mediamtx-connect/issues/360) [#341](https://github.com/bcanfield/mediamtx-connect/issues/341) [#398](https://github.com/bcanfield/mediamtx-connect/issues/398)
+* stop overlapping thumbnail sweeps from hanging ffmpeg on an existing file ([#400](https://github.com/bcanfield/mediamtx-connect/issues/400)) ([ee01d98](https://github.com/bcanfield/mediamtx-connect/commit/ee01d98ac3216513146543b40aeafaf4299c92ef))
+
+### Performance Improvements
+
+* load hls.js only when a player starts on HLS ([#410](https://github.com/bcanfield/mediamtx-connect/issues/410)) ([4f5c095](https://github.com/bcanfield/mediamtx-connect/commit/4f5c095cafdc53ea0ea5d928f04d2f11110ffad3))
+
 ## [2.6.16](https://github.com/bcanfield/mediamtx-connect/compare/2.6.15...2.6.16) (2026-11-15)
 
 ### Bug Fixes
