@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX 会将这些 URL（包括推流密钥）以明文保存在配置中，并通过其 API 原样返回。"
       },
       "errors": {
-        "invalidSource": "MediaMTX 不会接受这个值。请使用 publisher、redirect、rpiCamera，或以 rtsp://、rtsps://、rtmp://、rtmps://、http://、https://、udp://、srt://、whep:// 或 wheps:// 开头的 URL。"
+        "invalidSource": "MediaMTX 不会接受这个值。请使用 publisher、redirect、rpiCamera，或以 {schemes} 开头的 URL。"
       },
       "help": {
         "source": "流的来源：publisher（由外部推流到该路径）、redirect、rpiCamera，或 MediaMTX 拉流的 URL。",

@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX tallentaa nämä URL-osoitteet stream-avaimineen selväkielisinä asetuksiinsa ja palauttaa ne peittämättöminä API:staan."
       },
       "errors": {
-        "invalidSource": "MediaMTX ei hyväksy tätä. Käytä arvoa publisher, redirect tai rpiCamera taikka URL-osoitetta, joka alkaa rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// tai wheps://."
+        "invalidSource": "MediaMTX ei hyväksy tätä. Käytä arvoa publisher, redirect tai rpiCamera taikka URL-osoitetta, joka alkaa {schemes}."
       },
       "help": {
         "source": "Mistä striimi tulee: publisher (jokin julkaisee tähän polkuun), redirect, rpiCamera tai URL-osoite, josta MediaMTX hakee sen.",

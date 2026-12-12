@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX lưu các URL này, kể cả khóa luồng, dưới dạng văn bản thuần trong cấu hình và trả về nguyên vẹn từ API của nó."
       },
       "errors": {
-        "invalidSource": "MediaMTX sẽ không chấp nhận giá trị này. Hãy dùng publisher, redirect, rpiCamera hoặc một URL bắt đầu bằng rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// hoặc wheps://."
+        "invalidSource": "MediaMTX sẽ không chấp nhận giá trị này. Hãy dùng publisher, redirect, rpiCamera hoặc một URL bắt đầu bằng {schemes}."
       },
       "help": {
         "source": "Luồng đến từ đâu: publisher (có thứ gì đó đẩy luồng vào path này), redirect, rpiCamera hoặc một URL mà MediaMTX kéo luồng về.",

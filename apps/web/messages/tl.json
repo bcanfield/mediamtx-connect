@@ -551,7 +551,7 @@
         "plaintextNotice": "Iniimbak ng MediaMTX ang mga URL na ito, kasama ang mga stream key, bilang plain text sa config nito at ibinabalik ang mga ito nang hindi tinatakpan mula sa API nito."
       },
       "errors": {
-        "invalidSource": "Hindi ito tatanggapin ng MediaMTX. Gumamit ng publisher, redirect, rpiCamera, o isang URL na nagsisimula sa rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep://, o wheps://."
+        "invalidSource": "Hindi ito tatanggapin ng MediaMTX. Gumamit ng publisher, redirect, rpiCamera, o isang URL na nagsisimula sa {schemes}."
       },
       "help": {
         "source": "Kung saan nanggagaling ang stream: publisher (may nagpa-publish sa path na ito), redirect, rpiCamera, o isang URL na kinukunan ng MediaMTX.",

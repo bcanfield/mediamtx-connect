@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX इन URL को, स्ट्रीम कुंजियों सहित, अपने कॉन्फ़िग में सादे टेक्स्ट में सहेजता है और अपने API से बिना छिपाए लौटाता है।"
       },
       "errors": {
-        "invalidSource": "MediaMTX इसे स्वीकार नहीं करेगा। publisher, redirect, rpiCamera, या rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// या wheps:// से शुरू होने वाला URL इस्तेमाल करें।"
+        "invalidSource": "MediaMTX इसे स्वीकार नहीं करेगा। publisher, redirect, rpiCamera, या {schemes} से शुरू होने वाला URL इस्तेमाल करें।"
       },
       "help": {
         "source": "स्ट्रीम कहाँ से आती है: publisher (कोई इस पाथ पर पब्लिश करता है), redirect, rpiCamera, या वह URL जहाँ से MediaMTX उसे खींचता है।",

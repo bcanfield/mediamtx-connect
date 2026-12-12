@@ -8,7 +8,7 @@ Reference for what to test, where it lives, and which tool runs it. Update this 
 
 | Layer | Tool | Scope | Location |
 |-------|------|-------|----------|
-| Unit | Vitest | Logic E2E can't reach: api process spawning, timers, filesystem edge cases; web protocol/URL logic that needs no DOM | `apps/api/src/*.test.ts`, `apps/web/src/**/*.test.ts` (colocated) |
+| Unit | Vitest | Logic E2E can't reach: api process spawning, timers, filesystem edge cases; web protocol/URL logic that needs no DOM; pure rules in the contract (`isValidPathSource`) | `apps/api/src/*.test.ts`, `apps/web/src/**/*.test.ts`, `packages/contract/src/*.test.ts` (colocated) |
 | API serving | Vitest + `app.request()` | HTTP behaviour of the Hono apps in-process against real fixtures: Range/206, content headers, traversal, health | `apps/api/src/media.serving.test.ts`, `health.test.ts` |
 | Component | Vitest (happy-dom) + Testing Library + MSW | Rendered output, form state, Radix menus, and the oRPC calls behind them — deterministic, so assertions are unconditional | `apps/web/src/**/*.test.tsx` |
 | Scripts | Vitest (root, `--dir scripts`) | Repo tooling under `scripts/` — argument parsing and other logic that isn't in a workspace package, so `turbo test` can't reach it | `scripts/*.test.mjs` |

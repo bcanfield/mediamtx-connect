@@ -551,7 +551,7 @@
         "plaintextNotice": "O MediaMTX guarda essas URLs, incluindo as chaves de stream, em texto simples na configuração e as retorna sem ocultar pela API."
       },
       "errors": {
-        "invalidSource": "O MediaMTX não vai aceitar isso. Use publisher, redirect, rpiCamera ou uma URL começando com rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// ou wheps://."
+        "invalidSource": "O MediaMTX não vai aceitar isso. Use publisher, redirect, rpiCamera ou uma URL começando com {schemes}."
       },
       "help": {
         "source": "De onde vem o stream: publisher (algo publica neste caminho), redirect, rpiCamera ou uma URL de onde o MediaMTX puxa o stream.",

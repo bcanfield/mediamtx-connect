@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX bu URL'leri, akış anahtarları dahil, yapılandırmasında düz metin olarak saklar ve API'sinden maskelemeden döndürür."
       },
       "errors": {
-        "invalidSource": "MediaMTX bunu kabul etmez. publisher, redirect, rpiCamera ya da rtsp://, rtsps://, rtmp://, rtmps://, http://, https://, udp://, srt://, whep:// veya wheps:// ile başlayan bir URL kullan."
+        "invalidSource": "MediaMTX bunu kabul etmez. publisher, redirect, rpiCamera ya da {schemes} ile başlayan bir URL kullan."
       },
       "help": {
         "source": "Akışın nereden geldiği: publisher (bir şey bu yola yayın yapar), redirect, rpiCamera ya da MediaMTX’in akışı çektiği bir URL.",

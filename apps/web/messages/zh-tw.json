@@ -551,7 +551,7 @@
         "plaintextNotice": "MediaMTX 會將這些 URL（包括串流金鑰）以明文儲存在設定中，並透過其 API 原樣傳回。"
       },
       "errors": {
-        "invalidSource": "MediaMTX 不會接受這個值。請使用 publisher、redirect、rpiCamera，或以 rtsp://、rtsps://、rtmp://、rtmps://、http://、https://、udp://、srt://、whep:// 或 wheps:// 開頭的 URL。"
+        "invalidSource": "MediaMTX 不會接受這個值。請使用 publisher、redirect、rpiCamera，或以 {schemes} 開頭的 URL。"
       },
       "help": {
         "source": "串流的來源：publisher（由外部推送到這個路徑）、redirect、rpiCamera，或 MediaMTX 拉流的 URL。",
