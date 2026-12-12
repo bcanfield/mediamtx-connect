@@ -251,7 +251,7 @@ export const router = os.router({
       const streamDir = safeJoin(config.recordingsDirectory, input.streamName)
       if (!streamDir || !fs.existsSync(streamDir)) return { recordings: [], totalCount: 0 }
 
-      const files = listStreamRecordingFiles(config.recordingsDirectory, input.streamName)
+      const files = listStreamRecordingFiles(streamDir)
       const startIndex = (input.page - 1) * input.take
       const pageFiles = files.slice(startIndex, startIndex + input.take)
 

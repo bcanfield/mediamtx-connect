@@ -43,17 +43,19 @@ export function summarizeStreamRecordings(directoryPath: string): Record<string,
   return summary
 }
 
-export function listStreamRecordingFiles(recordingsDirectory: string, streamName: string): string[] {
-  return readdirSync(path.join(recordingsDirectory, streamName))
+// Takes the stream's directory already confined by safeJoin, not a raw name.
+export function listStreamRecordingFiles(streamDirectory: string): string[] {
+  return readdirSync(streamDirectory)
     .filter(isRecordingSegment)
     .sort((one, two) => (one > two ? -1 : 1))
 }
 
-// URL for a recording's sibling PNG, or null when it hasn't been generated.
+// URL for a recording's sibling PNG, or null when it hasn't been generated or
+// the name escapes the screenshots root.
 export function screenshotUrlFor(config: AppConfig, streamName: string, recordingFileName: string): string | null {
   const pngName = `${path.parse(recordingFileName).name}.png`
-  const pngPath = path.join(config.screenshotsDirectory, streamName, pngName)
-  return existsSync(pngPath)
+  const pngPath = safeJoin(config.screenshotsDirectory, streamName, pngName)
+  return pngPath && existsSync(pngPath)
     ? `/media/screenshots/${encodeURIComponent(streamName)}/${encodeURIComponent(pngName)}`
     : null
 }

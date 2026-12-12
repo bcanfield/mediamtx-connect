@@ -57,6 +57,8 @@ beforeAll(() => {
   writeAt(path.join(screenshots, 'prefixed', 'live.png'), '2026-07-03T09:00:00Z')
   writeAt(path.join(screenshots, 'prefixed', 'prefixed_2026-07-02_10-00-00.png'), '2026-07-02T10:00:00Z')
   writeFileSync(path.join(screenshots, 'cam one', 'a b.png'), '')
+  mkdirSync(path.join(root, 'outside'))
+  writeFileSync(path.join(root, 'outside', 'a.png'), '')
   // A stream whose directory exists but holds no snapshot.
   writeFileSync(path.join(screenshots, 'blank', 'notes.txt'), '')
 
@@ -88,7 +90,9 @@ describe('summarizeStreamRecordings', () => {
   it('counts the same files the per-stream listing returns', () => {
     const summary = summarizeStreamRecordings(config.recordingsDirectory)
 
-    expect(summary.stream1?.count).toBe(listStreamRecordingFiles(config.recordingsDirectory, 'stream1').length)
+    expect(summary.stream1?.count).toBe(
+      listStreamRecordingFiles(path.join(config.recordingsDirectory, 'stream1')).length,
+    )
   })
 
   it('takes the newest mtime in each stream directory from recordings only', () => {
@@ -111,26 +115,26 @@ describe('summarizeStreamRecordings', () => {
 
 describe('listStreamRecordingFiles', () => {
   it("lists a stream's recordings newest first", () => {
-    const files = listStreamRecordingFiles(config.recordingsDirectory, 'stream1')
+    const files = listStreamRecordingFiles(path.join(config.recordingsDirectory, 'stream1'))
 
     expect(files).toEqual(['2026-07-02_10-00-00.mp4', '2026-07-01_10-00-00.mp4'])
   })
 
   // MediaMTX writes the segment it is still recording under a leading dot.
   it('hides dotfiles', () => {
-    const files = listStreamRecordingFiles(config.recordingsDirectory, 'dotted')
+    const files = listStreamRecordingFiles(path.join(config.recordingsDirectory, 'dotted'))
 
     expect(files).toEqual(['a.mp4'])
   })
 
   it('lists only recording segments, not stray files or subdirectories', () => {
-    const files = listStreamRecordingFiles(config.recordingsDirectory, 'stream2')
+    const files = listStreamRecordingFiles(path.join(config.recordingsDirectory, 'stream2'))
 
     expect(files).toEqual(['2026-07-01_10-00-00.mp4'])
   })
 
   it('throws when the stream has no directory', () => {
-    expect(() => listStreamRecordingFiles(config.recordingsDirectory, 'gone')).toThrow(/ENOENT/)
+    expect(() => listStreamRecordingFiles(path.join(config.recordingsDirectory, 'gone'))).toThrow(/ENOENT/)
   })
 })
 
@@ -143,6 +147,12 @@ describe('screenshotUrlFor', () => {
 
   it('answers null when the thumbnail has not been generated', () => {
     expect(screenshotUrlFor(config, 'stream2', '2026-07-03_10-00-00.mp4')).toBeNull()
+  })
+
+  // A real PNG sits beside the screenshots root, so only the confinement
+  // keeps this null.
+  it('answers null for a name that climbs out of the screenshots directory', () => {
+    expect(screenshotUrlFor(config, '../outside', 'a.mp4')).toBeNull()
   })
 
   it('escapes the stream and file names into the URL', () => {
