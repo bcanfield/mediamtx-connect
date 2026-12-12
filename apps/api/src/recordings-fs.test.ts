@@ -43,6 +43,14 @@ beforeAll(() => {
   mkdirSync(path.join(recordings, 'stream2', 'clips'))
   writeFileSync(path.join(recordings, 'dotted', 'a.mp4'), '')
   writeFileSync(path.join(recordings, 'dotted', '.partial.mp4'), '')
+  // Nested MediaMTX paths: only `cam/front` exists, while `lobby` and
+  // `lobby/door` are both paths.
+  mkdirSync(path.join(recordings, 'cam', 'front'), { recursive: true })
+  writeAt(path.join(recordings, 'cam', 'front', '2026-07-01_10-00-00.mp4'), '2026-07-01T10:00:00Z')
+  mkdirSync(path.join(recordings, 'lobby', 'door'), { recursive: true })
+  writeFileSync(path.join(recordings, 'lobby', 'a.mp4'), '')
+  writeFileSync(path.join(recordings, 'lobby', 'door', 'b.mp4'), '')
+  writeFileSync(path.join(recordings, 'lobby', 'door', 'c.ts'), '')
 
   for (const dir of ['stream1', 'stream2', 'prefixed', 'cam one', 'blank'])
     mkdirSync(path.join(screenshots, dir), { recursive: true })
@@ -75,7 +83,21 @@ describe('summarizeStreamRecordings', () => {
   it('keys the summary by stream directory, skipping loose files', () => {
     const summary = summarizeStreamRecordings(config.recordingsDirectory)
 
-    expect(Object.keys(summary).sort()).toEqual(['dotted', 'stream1', 'stream2'])
+    expect(Object.keys(summary).sort()).toEqual(['cam/front', 'dotted', 'lobby', 'lobby/door', 'stream1', 'stream2'])
+  })
+
+  it('names a nested path by its full name, not its top directory', () => {
+    const summary = summarizeStreamRecordings(config.recordingsDirectory)
+
+    expect(summary['cam/front']).toEqual({ count: 1, latestMtime: new Date('2026-07-01T10:00:00Z') })
+    expect(summary.cam).toBeUndefined()
+  })
+
+  it('reports a path and a path nested under it separately', () => {
+    const summary = summarizeStreamRecordings(config.recordingsDirectory)
+
+    expect(summary.lobby?.count).toBe(1)
+    expect(summary['lobby/door']?.count).toBe(2)
   })
 
   it('counts the recordings in each stream directory, not its dotfiles', () => {

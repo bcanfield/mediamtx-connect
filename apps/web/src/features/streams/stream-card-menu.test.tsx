@@ -33,10 +33,14 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
-async function openMenu(recordState: RecordState = 'off', publishTargets: PublishTarget[] = []) {
+async function openMenu(
+  recordState: RecordState = 'off',
+  publishTargets: PublishTarget[] = [],
+  streamName = 'stream1',
+) {
   const view = await renderWithProviders(
     <StreamCard
-      streamName="stream1"
+      streamName={streamName}
       remoteMediaMtxUrl="http://localhost"
       publishTargets={publishTargets}
       playbackMode="auto"
@@ -85,6 +89,13 @@ describe('stream actions menu', () => {
     await openMenu()
 
     expect(screen.getByRole('menuitem', { name: /View recordings/ })).toHaveAttribute('href', '/recordings/stream1')
+  })
+
+  // The route is the single segment /recordings/$streamname.
+  it("escapes a nested path's name into one segment of the recordings link", async () => {
+    await openMenu('off', [], 'cam/front')
+
+    expect(screen.getByRole('menuitem', { name: /View recordings/ })).toHaveAttribute('href', '/recordings/cam%2Ffront')
   })
 
   it('reports the current record state in the menu', async () => {

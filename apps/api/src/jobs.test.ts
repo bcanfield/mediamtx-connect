@@ -17,6 +17,7 @@ import {
 } from './jobs'
 import { logger } from './logger'
 import { mediaMtxApi } from './mediamtx'
+import { streamDirectories } from './recordings-fs'
 
 // Factories (not automock) so the real modules never load — config-store pulls in
 // env.ts, which validates process.env at import time.
@@ -25,6 +26,12 @@ vi.mock('./mediamtx', () => ({ mediaMtxApi: vi.fn() }))
 vi.mock('./logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
+// The real walk by default; the fs-spy suite below stubs which stream
+// directories exist, since the walk's own readdir is out of the spies' reach.
+vi.mock('./recordings-fs', async importOriginal => {
+  const actual = await importOriginal<typeof import('./recordings-fs')>()
+  return { ...actual, streamDirectories: vi.fn(actual.streamDirectories) }
+})
 
 const CONFIG = {
   mediaMtxUrl: 'http://127.0.0.1',
@@ -400,8 +407,8 @@ describe('generateScreenshots', () => {
 
   /** One stream directory under /rec, with whichever thumbnails already exist. */
   function mockRecordingsTree(recordings: string[], screenshots: string[] = []) {
+    vi.mocked(streamDirectories).mockReturnValue(['cam1'])
     const tree: Record<string, string[]> = {
-      '/rec': ['cam1'],
       '/rec/cam1': recordings,
       '/shots/cam1': screenshots,
     }
@@ -429,6 +436,7 @@ describe('generateScreenshots', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.mocked(streamDirectories).mockReset()
   })
 
   it('extracts a first frame only for recordings without a thumbnail', async () => {
@@ -600,6 +608,17 @@ describe('on a real recordings tree', () => {
       expect(fs.readdirSync(shots)).toEqual([])
     })
 
+    it("prunes and keeps a nested path's screenshots by its own segments", async () => {
+      touch(path.join(recordings, 'cam', 'front'), 'kept.mp4')
+      const shots = path.join(screenshots, 'cam', 'front')
+      touch(shots, 'kept.png', THREE_DAYS)
+      touch(shots, 'gone.png', THREE_DAYS)
+
+      await cleanupScreenshots()
+
+      expect(fs.readdirSync(shots)).toEqual(['kept.png'])
+    })
+
     // A stream can have live captures without ever recording.
     it('prunes a stream that has no recordings directory', async () => {
       const shots = path.join(screenshots, 'never-recorded')
@@ -632,6 +651,18 @@ describe('on a real recordings tree', () => {
       const argv = argvOf()
       expect(argv[argv.indexOf('-i') + 1]).toBe(path.join(recordings, 's1', 'a.ts'))
       expect(argv.at(-1)).toBe(path.join(screenshots, 's1', 'a.png'))
+    })
+
+    it("thumbnails a nested path's segment into the matching screenshots directory", async () => {
+      ffmpegExits(0)
+      touch(path.join(recordings, 'cam', 'front'), 'a.mp4')
+
+      await generateScreenshots()
+
+      expect(cp.spawn).toHaveBeenCalledOnce()
+      const argv = argvOf()
+      expect(argv[argv.indexOf('-i') + 1]).toBe(path.join(recordings, 'cam', 'front', 'a.mp4'))
+      expect(argv.at(-1)).toBe(path.join(screenshots, 'cam', 'front', 'a.png'))
     })
 
     it('leaves a segment alone once its thumbnail exists', async () => {

@@ -38,6 +38,13 @@ describe('the stream grid', () => {
     expect(screen.getByRole('link', { name: /stream1/ })).toHaveAttribute('href', '/recordings/stream1')
   })
 
+  // The route is the single segment /recordings/$streamname.
+  it("escapes a nested path's name into one segment of the link", async () => {
+    await renderWithProviders(<RecordingsIndexView streams={[summary('cam/front')]} />)
+
+    expect(screen.getByRole('link', { name: /cam\/front/ })).toHaveAttribute('href', '/recordings/cam%2Ffront')
+  })
+
   it('says how many recordings a stream has', async () => {
     await renderWithProviders(<RecordingsIndexView streams={[summary('stream1', { count: 7 })]} />)
 

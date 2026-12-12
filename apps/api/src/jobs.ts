@@ -7,12 +7,7 @@ import cron from 'node-cron'
 import { getAppConfig } from './config-store'
 import { logger } from './logger'
 import { mediaMtxApi } from './mediamtx'
-import { isRecordingSegment, safeJoin } from './recordings-fs'
-
-function getSubdirectories(dirPath: string): string[] {
-  const files = fs.readdirSync(dirPath).filter(f => !f.startsWith('.'))
-  return files.filter(file => fs.statSync(path.join(dirPath, file)).isDirectory())
-}
+import { isRecordingSegment, safeJoin, streamDirectories } from './recordings-fs'
 
 // The recording segments in one stream's directory. A segment's thumbnail is
 // `<stem>.png`.
@@ -123,7 +118,7 @@ async function generateScreenshot(inputFile: string, outputFile: string): Promis
 export async function generateScreenshots() {
   logger.info('Scanning new recordings to generate new screenshots')
   const config = await getAppConfig()
-  const streamRecordingDirectories = getSubdirectories(config.recordingsDirectory)
+  const streamRecordingDirectories = streamDirectories(config.recordingsDirectory, isRecordingSegment)
   const pending: Promise<void>[] = []
 
   for (const subdirectory of streamRecordingDirectories) {
@@ -298,10 +293,10 @@ export async function captureSnapshot(streamName: string): Promise<void> {
 export async function cleanupScreenshots() {
   logger.info('Cleaning up screenshots')
   const config = await getAppConfig()
-  const streamDirectories = getSubdirectories(config.screenshotsDirectory)
+  const screenshotDirectories = streamDirectories(config.screenshotsDirectory, f => !f.startsWith('.'))
   const twoDaysAgo = Date.now() - 2 * 24 * 60 * 60 * 1000
 
-  for (const subdirectory of streamDirectories) {
+  for (const subdirectory of screenshotDirectories) {
     const dir = path.join(config.screenshotsDirectory, subdirectory)
     const segments = new Set(
       segmentFiles(path.join(config.recordingsDirectory, subdirectory)).map(f => path.parse(f).name),
