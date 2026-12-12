@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "再試行",
+    "apiError": {
+      "title": "このページを読み込めませんでした",
+      "description": "Connect サーバーが応答しないか、エラーを返しました。起動していることを確認してから再試行してください。"
+    },
     "theme": {
       "switchToLight": "ライトテーマに切り替え",
       "switchToDark": "ダークテーマに切り替え"

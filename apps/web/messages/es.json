@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Reintentar",
+    "apiError": {
+      "title": "No se pudo cargar esta página",
+      "description": "El servidor de Connect no respondió o respondió con un error. Comprueba que esté en ejecución y vuelve a intentarlo."
+    },
     "theme": {
       "switchToLight": "Cambiar a tema claro",
       "switchToDark": "Cambiar a tema oscuro"

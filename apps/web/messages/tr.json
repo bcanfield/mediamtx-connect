@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Tekrar dene",
+    "apiError": {
+      "title": "Bu sayfa yüklenemedi",
+      "description": "Connect sunucusu yanıt vermedi veya bir hatayla yanıt verdi. Çalıştığından emin olun ve yeniden deneyin."
+    },
     "theme": {
       "switchToLight": "Açık temaya geç",
       "switchToDark": "Koyu temaya geç"

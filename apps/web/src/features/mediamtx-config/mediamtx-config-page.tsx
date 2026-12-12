@@ -2,6 +2,7 @@ import { MEDIAMTX_MIN_VERSION } from '@connect/contract'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { StatusPanel } from '@/components/status-panel'
 import { orpc } from '@/orpc'
@@ -47,6 +48,7 @@ export function MediaMTXConfigPage({ section }: { section?: string }) {
           description={t('mediamtxConfig.tooOldBody')}
         />
       )}
+      <ApiErrorPanel query={globalConf} />
       {globalConf.isSuccess &&
         (globalConf.data ? (
           <MediaMTXConfigForm

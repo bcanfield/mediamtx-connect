@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Réessayer",
+    "apiError": {
+      "title": "Impossible de charger cette page",
+      "description": "Le serveur Connect n'a pas répondu ou a renvoyé une erreur. Vérifiez qu'il est en cours d'exécution, puis réessayez."
+    },
     "theme": {
       "switchToLight": "Passer au thème clair",
       "switchToDark": "Passer au thème sombre"

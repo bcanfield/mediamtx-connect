@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Zkusit znovu",
+    "apiError": {
+      "title": "Tuto stránku se nepodařilo načíst",
+      "description": "Server Connect neodpověděl nebo odpověděl chybou. Zkontrolujte, že běží, a zkuste to znovu."
+    },
     "theme": {
       "switchToLight": "Přepnout na světlý motiv",
       "switchToDark": "Přepnout na tmavý motiv"

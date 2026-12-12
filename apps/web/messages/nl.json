@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Opnieuw proberen",
+    "apiError": {
+      "title": "Deze pagina kon niet worden geladen",
+      "description": "De Connect-server gaf geen antwoord of antwoordde met een fout. Controleer of hij draait en probeer het opnieuw."
+    },
     "theme": {
       "switchToLight": "Schakel naar licht thema",
       "switchToDark": "Schakel naar donker thema"

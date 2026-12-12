@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Spróbuj ponownie",
+    "apiError": {
+      "title": "Nie udało się wczytać tej strony",
+      "description": "Serwer Connect nie odpowiedział lub zwrócił błąd. Sprawdź, czy działa, i spróbuj ponownie."
+    },
     "theme": {
       "switchToLight": "Przełącz na motyw jasny",
       "switchToDark": "Przełącz na motyw ciemny"

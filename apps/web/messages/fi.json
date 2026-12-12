@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Yritä uudelleen",
+    "apiError": {
+      "title": "Tätä sivua ei voitu ladata",
+      "description": "Connect-palvelin ei vastannut tai vastasi virheellä. Tarkista, että se on käynnissä, ja yritä uudelleen."
+    },
     "theme": {
       "switchToLight": "Vaihda vaaleaan teemaan",
       "switchToDark": "Vaihda tummaan teemaan"

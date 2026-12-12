@@ -2,6 +2,7 @@ import type { PathCatalogEntry, PathCatalogState } from '@connect/contract'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useTranslations } from 'use-intl'
+import { ApiErrorPanel } from '@/components/api-error-panel'
 import { PageLayout } from '@/components/page-layout'
 import { StatusPanel } from '@/components/status-panel'
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +28,7 @@ export function PathsCatalogPage() {
         </Button>
       }
     >
+      <ApiErrorPanel query={paths} />
       {state?.status === 'connection-error' && (
         <UnreachablePanel
           mediaMtxUrl={state.mediaMtxUrl}

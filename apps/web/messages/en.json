@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Retry",
+    "apiError": {
+      "title": "Couldn't load this page",
+      "description": "The Connect server didn't answer, or answered with an error. Check that it's running, then retry."
+    },
     "theme": {
       "switchToLight": "Switch to light theme",
       "switchToDark": "Switch to dark theme"

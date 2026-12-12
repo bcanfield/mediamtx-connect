@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Försök igen",
+    "apiError": {
+      "title": "Det gick inte att läsa in sidan",
+      "description": "Connect-servern svarade inte, eller svarade med ett fel. Kontrollera att den körs och försök sedan igen."
+    },
     "theme": {
       "switchToLight": "Byt till ljust tema",
       "switchToDark": "Byt till mörkt tema"

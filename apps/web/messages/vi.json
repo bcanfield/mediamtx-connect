@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Thử lại",
+    "apiError": {
+      "title": "Không thể tải trang này",
+      "description": "Máy chủ Connect không phản hồi hoặc phản hồi bằng một lỗi. Hãy kiểm tra máy chủ đang chạy rồi thử lại."
+    },
     "theme": {
       "switchToLight": "Chuyển sang giao diện sáng",
       "switchToDark": "Chuyển sang giao diện tối"

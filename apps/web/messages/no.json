@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "Prøv igjen",
+    "apiError": {
+      "title": "Kunne ikke laste inn denne siden",
+      "description": "Connect-serveren svarte ikke, eller svarte med en feil. Sjekk at den kjører, og prøv igjen."
+    },
     "theme": {
       "switchToLight": "Bytt til lyst tema",
       "switchToDark": "Bytt til mørkt tema"

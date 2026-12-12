@@ -7,6 +7,10 @@
   },
   "Common": {
     "retry": "重试",
+    "apiError": {
+      "title": "无法加载此页面",
+      "description": "Connect 服务器没有响应，或返回了错误。请确认它正在运行，然后重试。"
+    },
     "theme": {
       "switchToLight": "切换到浅色主题",
       "switchToDark": "切换到深色主题"
