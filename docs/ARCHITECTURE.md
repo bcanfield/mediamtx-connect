@@ -92,9 +92,13 @@ Layout rules:
 
 ## Packaging
 
-The `Dockerfile` runs `turbo prune --docker`, then `pnpm install` with a BuildKit store cache, `turbo build`, and `pnpm deploy --legacy --prod` into a self-contained `/prod/api`. The SPA build is copied to `apps/api/public`. `serveStatic` resolves that path from `import.meta.url`, not the working directory, because the image makes no working-directory guarantee.
+The `Dockerfile` runs `turbo prune --docker` with the turbo version the lockfile pins, then `pnpm install` with a BuildKit store cache, `turbo build`, and `pnpm deploy --legacy --prod` into a self-contained `/prod/api`. The SPA build is copied to `apps/api/public`. `serveStatic` resolves that path from `import.meta.url`, not the working directory, because the image makes no working-directory guarantee.
 
-The runtime image is `node:24-bookworm-slim` plus Debian's `ffmpeg`, not distroless. The app shells out to ffmpeg for snapshots and thumbnails. A distro package is easier to trust than a 70 MB `ffmpeg-static` binary, and a shell is there when something breaks. The healthcheck uses `node -e "fetch(...)"`, so curl isn't needed. `/recordings`, `/screenshots` and `/data` are mount points.
+The build stages run on `$BUILDPLATFORM`. Their output is plain JavaScript with no native modules, so the arm64 image reuses the native build instead of installing and building again under QEMU. Only the runtime stage is per-arch. A native dependency in the API's production deps would break this and would need the build moved back into the per-arch stage.
+
+The runtime image is `node:24-alpine` plus Alpine's `ffmpeg`, not distroless and not Debian. The app shells out to ffmpeg for snapshots and thumbnails. A distro package is easier to trust than a 70 MB `ffmpeg-static` binary, and a shell is there when something breaks. Alpine's package costs about 165 MB; Debian's (bookworm and trixie alike) pulled in about 590 MB, mostly LLVM, Mesa and speech-synthesis libraries ffmpeg never touches here, and took the image from about 430 MB to 940 MB. The cost of Alpine is musl: Node's musl builds are an experimental tier upstream, and musl's DNS resolver differs from glibc's in edge cases, so suspect it first if a hostname resolves on the host but not in the container. npm, corepack and yarn are deleted from the runtime image, since nothing runs them there. The healthcheck uses `node -e "fetch(...)"`, so curl isn't needed. `/recordings`, `/screenshots` and `/data` are mount points.
+
+The web build writes a `.br` and `.gz` beside each text asset (`precompress` in `apps/web/vite.config.ts`), and `serveStatic({ precompressed: true })` serves whichever the browser accepts. Hashed files under `/assets/` are sent `immutable` for a year; everything else, the shell included, is `no-cache` (`apps/api/src/spa.ts`).
 
 ## Responsive policy
 

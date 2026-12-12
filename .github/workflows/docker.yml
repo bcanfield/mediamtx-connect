@@ -50,5 +50,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Own scope, so CI's image-smoke build no longer overwrites it. Reading
+          # image-smoke too: the build stages run on the runner's arch, so main's
+          # latest smoke build usually has them warm.
+          cache-from: |
+            type=gha,scope=release
+            type=gha,scope=image-smoke
+          cache-to: type=gha,mode=max,scope=release

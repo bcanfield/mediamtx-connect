@@ -240,8 +240,10 @@ jobs:
           context: .
           load: true
           tags: mediamtx-connect:smoke
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Own scope: docker.yml's multi-arch release writes the same cache, and
+          # with a shared default scope each run's export replaced the other's.
+          cache-from: type=gha,scope=image-smoke
+          cache-to: type=gha,mode=max,scope=image-smoke
       - name: Run container
         run: |
           docker run -d --name mediamtx-connect-smoke -p 3000:3000 \
@@ -268,6 +270,17 @@ jobs:
       - name: Assert health response shape
         run: |
           grep -q '"status":"healthy"' /tmp/health.json
+      # Snapshots and thumbnails shell out to ffmpeg, which the health check
+      # never touches. An image without it boots green and fails at runtime.
+      - name: Assert ffmpeg runs in the image
+        run: docker exec mediamtx-connect-smoke ffmpeg -hide_banner -version | head -1
+      - name: Assert the SPA is served precompressed and cacheable
+        run: |
+          asset=$(curl -fsS http://localhost:3000/ | grep -o '/assets/index-[^"]*\.js' | head -1)
+          headers=$(curl -fsS -o /dev/null -D - -H 'Accept-Encoding: gzip, br' "http://localhost:3000$asset")
+          echo "$headers"
+          echo "$headers" | grep -qi '^content-encoding: br'
+          echo "$headers" | grep -qi '^cache-control: public, max-age=31536000, immutable'
       - name: Container logs on failure
         if: failure()
         run: docker logs mediamtx-connect-smoke 2>&1 | tail -200
