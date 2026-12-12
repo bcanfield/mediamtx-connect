@@ -115,6 +115,18 @@ it('says so when the read of the listen addresses fails outright', async () => {
   expect(screen.queryByText('rtsp://cam.lan:8554/cam')).not.toBeInTheDocument()
 })
 
+it('recovers through Retry once the listen addresses can be read again', async () => {
+  globalFails = true
+  const view = await renderWithProviders(<PublishReadPanel name="cam" source={undefined} />)
+  await screen.findByText(/Couldn't read the server's listen addresses/)
+
+  globalFails = false
+  await view.user.click(screen.getByRole('button', { name: 'Retry' }))
+
+  expect(await screen.findByText('rtmp://cam.lan:11935/cam')).toBeInTheDocument()
+  expect(screen.queryByText(/Couldn't read the server's listen addresses/)).not.toBeInTheDocument()
+})
+
 // Long snippets scroll sideways, and a scroll region a keyboard can't reach
 // hides the rest of the command from anyone not using a mouse (axe
 // scrollable-region-focusable).

@@ -13,6 +13,7 @@ import { orpc } from '@/orpc'
 // default when unset) means MediaMTX pulls the stream and refuses publishers.
 export function PublishReadPanel({ name, source }: { name: string; source: string | undefined }) {
   const t = useTranslations('Config.pathConfig.publishRead')
+  const common = useTranslations('Common')
   const appConfig = useQuery(orpc.config.app.get.queryOptions())
   const global = useQuery(orpc.config.mediamtx.getGlobal.queryOptions())
 
@@ -30,7 +31,19 @@ export function PublishReadPanel({ name, source }: { name: string; source: strin
       {/* A failed read is as unknown as a null one, and default ports here
           would look right while pointing at the wrong place. */}
       {global.isError || global.data === null ? (
-        <p className="px-4 py-3.5 text-meta text-muted-foreground">{t('readFailed')}</p>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <p className="text-meta text-muted-foreground">{t('readFailed')}</p>
+          {/* MediaMTX can be briefly busy; without this only a reload recovers. */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={global.isFetching}
+            onClick={() => global.refetch()}
+          >
+            {common('retry')}
+          </Button>
+        </div>
       ) : (
         <Tabs defaultValue="publish" className="px-4 py-3.5">
           <TabsList>
