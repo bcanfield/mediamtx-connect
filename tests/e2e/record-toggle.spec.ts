@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-
-const API = 'http://localhost:9997/v3'
+import { deletePath, getJson, putPath } from './mediamtx'
 
 // Deliberately NOT stream1: path-config.spec.ts materializes and deletes
 // stream1's entry, and fullyParallel would race the two files over it.
@@ -26,7 +25,7 @@ test.describe('Stream card record toggle', () => {
 
   test.afterEach(async ({ request }) => {
     if (!materialized) return
-    await request.delete(`${API}/config/paths/delete/${STREAM}`)
+    await deletePath(request, STREAM)
     materialized = false
   })
 
@@ -35,9 +34,9 @@ test.describe('Stream card record toggle', () => {
     // defaults and stream2 has no entry of its own. A card that reported only
     // the stream's own (absent) override would say OFF here while MediaMTX
     // writes files to disk — the bug this test exists to catch.
-    const defaults = await (await request.get(`${API}/config/pathdefaults/get`)).json()
+    const defaults = await getJson(request, `/config/pathdefaults/get`)
     expect(defaults.record).toBe(true)
-    const runtime = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const runtime = await getJson(request, `/paths/get/${STREAM}`)
     expect(runtime.confName).toBe('all_others')
 
     await page.goto('/')
@@ -49,7 +48,7 @@ test.describe('Stream card record toggle', () => {
   })
 
   test('toggling one stream writes its own override and nothing else', async ({ page, request }) => {
-    const before = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const before = await getJson(request, `/paths/get/${STREAM}`)
     expect(before.ready).toBe(true)
 
     await page.goto('/')
@@ -67,9 +66,9 @@ test.describe('Stream card record toggle', () => {
     expect((await written).ok()).toBe(true)
 
     // Wildcard-backed until now, so the write had to materialize an entry.
-    const after = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const after = await getJson(request, `/paths/get/${STREAM}`)
     expect(after.confName).toBe(STREAM)
-    const entry = await (await request.get(`${API}/config/paths/get/${STREAM}`)).json()
+    const entry = await getJson(request, `/config/paths/get/${STREAM}`)
     expect(entry.record).toBe(false)
 
     // Materializing must not restart the session: same publisher, same uptime.
@@ -78,9 +77,9 @@ test.describe('Stream card record toggle', () => {
 
     // Path defaults are the other place `record` lives, and every stream on the
     // server inherits them — writing them from a card is the blast-radius bug.
-    const defaults = await (await request.get(`${API}/config/pathdefaults/get`)).json()
+    const defaults = await getJson(request, `/config/pathdefaults/get`)
     expect(defaults.record).toBe(true)
-    const wildcard = await (await request.get(`${API}/config/paths/get/all_others`)).json()
+    const wildcard = await getJson(request, `/config/paths/get/all_others`)
     expect(wildcard.record).toBe(true)
 
     // Every other stream still resolves through that untouched wildcard entry.
@@ -91,7 +90,7 @@ test.describe('Stream card record toggle', () => {
     // The other half of "start or stop": a stream that already has an entry
     // takes the patch branch, not the materialize branch the test above drives.
     materialized = true
-    await request.post(`${API}/config/paths/add/${STREAM}`, { data: { record: false } })
+    await putPath(request, STREAM, { record: false })
 
     await page.goto('/')
     const card = cardFor(page, STREAM)
@@ -103,10 +102,10 @@ test.describe('Stream card record toggle', () => {
     await expect(card.getByText('REC')).toBeVisible()
     expect((await written).ok()).toBe(true)
 
-    const entry = await (await request.get(`${API}/config/paths/get/${STREAM}`)).json()
+    const entry = await getJson(request, `/config/paths/get/${STREAM}`)
     expect(entry.record).toBe(true)
     // Patched in place — turning recording on must not disturb the publisher.
-    const after = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const after = await getJson(request, `/paths/get/${STREAM}`)
     expect(after.ready).toBe(true)
   })
 })

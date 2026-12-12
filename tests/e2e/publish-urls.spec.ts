@@ -1,5 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
+import { getJson } from './mediamtx'
 
 const API = 'http://localhost:9997/v3'
 
@@ -40,7 +41,7 @@ test.describe('Copy publish URLs', () => {
   // the five UI projects from racing that one key. RTMP has no publisher in the
   // fixtures, so moving its port leaves the RTSP streams untouched.
   test('copies a URL built from the configured RTMP port', async ({ page, context, request }) => {
-    const before = await (await request.get(`${API}/config/global/get`)).json()
+    const before = await getJson(request, `/config/global/get`)
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await patchGlobal(request, { rtmpAddress: `:${RTMP_PORT}` })

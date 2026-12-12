@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
-
-const API = 'http://localhost:9997/v3'
+import { API, deletePath, getJson, mediamtx, patchDefaults, putPath } from './mediamtx'
 
 // stream1 is wildcard-backed (confName `all_others`) — the normal case per
 // ADR 0002, and the one this page exists to handle.
@@ -66,7 +65,7 @@ test.describe('MediaMTX Path Config Page', () => {
     // publishes once and never reconnects, so doing this to a fixture stream
     // would delete it for every spec that runs afterwards.
     const target = 'echo available'
-    await request.post(`${API}/config/paths/add/${HOOK_PATH}`, { data: {} })
+    await putPath(request, HOOK_PATH, {})
     try {
       await page.goto(`/config/mediamtx/paths/${HOOK_PATH}`)
       const field = page.getByRole('textbox', { name: 'runOnAvailable' })
@@ -79,15 +78,15 @@ test.describe('MediaMTX Path Config Page', () => {
       await expect(page.getByRole('textbox', { name: 'runOnAvailable' })).toHaveValue(target)
 
       // The same entry ticket 02's path config writes — one object, one write.
-      const entry = await (await request.get(`${API}/config/paths/get/${HOOK_PATH}`)).json()
+      const entry = await getJson(request, `/config/paths/get/${HOOK_PATH}`)
       expect(entry.runOnAvailable).toBe(target)
     } finally {
-      await request.delete(`${API}/config/paths/delete/${HOOK_PATH}`)
+      await deletePath(request, HOOK_PATH)
     }
   })
 
   test('should materialize a sparse entry on save and keep tracking defaults', async ({ page, request }) => {
-    const before = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const before = await getJson(request, `/paths/get/${STREAM}`)
     expect(before.confName).toBe('all_others')
 
     const field = page.getByRole('textbox', { name: 'recordDeleteAfter' })
@@ -106,14 +105,14 @@ test.describe('MediaMTX Path Config Page', () => {
     // The page now reads stream1's own entry, so the inheritance note is gone.
     await expect(page.getByText('currently inherited from')).toBeHidden()
 
-    const after = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const after = await getJson(request, `/paths/get/${STREAM}`)
     expect(after.confName).toBe(STREAM)
     // Materializing must not restart the session: same publisher, same uptime.
     expect(after.ready).toBe(true)
     expect(after.readyTime).toBe(before.readyTime)
 
-    const defaults = await (await request.get(`${API}/config/pathdefaults/get`)).json()
-    const entry = await (await request.get(`${API}/config/paths/get/${STREAM}`)).json()
+    const defaults = await getJson(request, `/config/pathdefaults/get`)
+    const entry = await getJson(request, `/config/paths/get/${STREAM}`)
     expect(entry.recordDeleteAfter).toBe(target)
 
     // Changing a default and watching it reach the stream is the only way to
@@ -121,15 +120,13 @@ test.describe('MediaMTX Path Config Page', () => {
     // into what it returns, so comparing it against pathdefaults would pass
     // just as well against a full snapshot of them.
     const nextFormat = defaults.recordFormat === 'fmp4' ? 'mpegts' : 'fmp4'
-    await request.patch(`${API}/config/pathdefaults/patch`, { data: { recordFormat: nextFormat } })
+    await patchDefaults(request, { recordFormat: nextFormat })
     try {
       await page.reload()
       await expect(page.getByRole('textbox', { name: 'recordFormat' })).toHaveValue(nextFormat)
       await expect(page.getByRole('textbox', { name: 'recordDeleteAfter' })).toHaveValue(target)
     } finally {
-      await request.patch(`${API}/config/pathdefaults/patch`, {
-        data: { recordFormat: defaults.recordFormat },
-      })
+      await patchDefaults(request, { recordFormat: defaults.recordFormat })
     }
   })
 
@@ -142,11 +139,14 @@ test.describe('MediaMTX Path Config Page', () => {
 
     await expect(page.getByText('currently inherited from all_others')).toBeVisible()
 
-    const after = await (await request.get(`${API}/paths/get/${STREAM}`)).json()
+    const after = await getJson(request, `/paths/get/${STREAM}`)
     expect(after.confName).toBe('all_others')
     // 404 is what "no entry of its own" looks like — the entry is gone, not
     // emptied out.
-    const entry = await request.get(`${API}/config/paths/get/${STREAM}`)
+    const entry = await mediamtx(
+      () => request.get(`${API}/config/paths/get/${STREAM}`),
+      response => response.ok() || response.status() === 404,
+    )
     expect(entry.status()).toBe(404)
   })
 
